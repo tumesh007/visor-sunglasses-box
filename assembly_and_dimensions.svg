@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect width="1200" height="760" fill="#0f172a"/>
+  <text x="30" y="34" fill="#f8fafc" font-size="19" font-weight="bold">MAGNETIC LIDLESS SUN VISOR SUNGLASSES BOX — A1 MINI BLUEPRINT (v1.3.3 — CAPTIVE MAGNETS)</text>
+  <text x="30" y="54" fill="#94a3b8" font-size="11.5">Bambu Lab A1 Mini (180×180 mm) | Zero Supports | PETG | 5×3 mm Magnets | Printed Snap Pin (151.3 mm) | 76° Drop-Stop</text>
+
+  <!-- ====================================================================== -->
+  <!-- PANEL 1 (TOP-LEFT): A1 MINI SINGLE-PLATE LAYOUT (40,80 -> 440x440)     -->
+  <!-- Scale = 2.2 px/mm -> 180 mm bed = 396 x 396 px                         -->
+  <!-- ====================================================================== -->
+  <g transform="translate(30,82)">
+    <text x="0" y="-8" fill="#38bdf8" font-size="12.5" font-weight="bold">1. A1 MINI PLATE 1 (plate_all, visor ≤ 5 mm) + PLATE 2 (pin_only)</text>
+    <rect x="0" y="0" width="520" height="440" fill="#1e293b" stroke="#475569" stroke-width="1.5" rx="6"/>
+
+    <!-- 180x180mm bed centered at (260, 206), scale=2.1 px/mm -> 378x378 px (X=[71..449], Y=[17..395]) -->
+    <g transform="translate(71,16)">
+      <rect x="0" y="0" width="378" height="378" fill="#0f172a" stroke="#64748b" stroke-width="1.5" rx="3"/>
+      <rect x="4.2" y="4.2" width="369.6" height="369.6" fill="none" stroke="#334155" stroke-dasharray="5,4" stroke-width="1"/>
+      <line x1="189" y1="0" x2="189" y2="378" stroke="#1e293b" stroke-width="1"/>
+      <line x1="0" y1="189" x2="378" y2="189" stroke="#1e293b" stroke-width="1"/>
+
+      <!-- Helper: px_x = 189 + mm_x*2.1, px_y = 189 - mm_y*2.1 -->
+      <!-- Wedges Y=[75.7..84.5] -->
+      <rect x="79.8" y="11.5" width="71.4" height="18.5" fill="#d97706" stroke="#fbbf24" rx="2"/>
+      <rect x="205.8"  y="11.5" width="71.4" height="18.5" fill="#d97706" stroke="#fbbf24" rx="2"/>
+
+      <!-- Full-height Frame Ears X=+/-70, Y=[-5.0..+7.6] -->
+      <rect x="35.7" y="173.0" width="12.6" height="26.5" fill="#0ea5e9" stroke="#bae6fd"/>
+      <rect x="329.7" y="173.0" width="12.6" height="26.5" fill="#0ea5e9" stroke="#bae6fd"/>
+
+      <!-- Skeletal Frame X=[-82..+82], Y=[6.6..71.4] -->
+      <rect x="16.8" y="39.1" width="344.4" height="136.1" fill="#334155" stroke="#94a3b8" stroke-width="1.5" rx="12"/>
+      <rect x="32.5" y="71.2" width="312.9" height="90.3" fill="#0f172a" stroke="#64748b" rx="7"/>
+      <!-- Twin pads + full-height inner stop walls -->
+      <rect x="52.5" y="59.6" width="54.6" height="113.4" fill="#475569" stroke="#94a3b8"/>
+      <rect x="270.9" y="59.6" width="54.6" height="113.4" fill="#475569" stroke="#94a3b8"/>
+      <!-- Frame Blue Magnets -->
+      <circle cx="71.4" cy="48.3" r="5.5" fill="#2563eb" stroke="#93c5fd" stroke-width="1.3"/>
+      <circle cx="189.0" cy="48.3" r="5.5" fill="#2563eb" stroke="#93c5fd" stroke-width="1.3"/>
+      <circle cx="306.6" cy="48.3" r="5.5" fill="#2563eb" stroke="#93c5fd" stroke-width="1.3"/>
+
+      <!-- Nested Clips inside window -->
+      <rect x="136.5" y="78.1" width="105.0" height="36.3" fill="#64748b" stroke="#cbd5e1" rx="2.5"/>
+      <rect x="136.5" y="121.2" width="105.0" height="36.3" fill="#64748b" stroke="#cbd5e1" rx="2.5"/>
+      <text x="189" y="100" fill="#f8fafc" font-size="9.5" text-anchor="middle">Clip 2 (nested)</text>
+      <text x="189" y="143" fill="#f8fafc" font-size="9.5" text-anchor="middle">Clip 1 (nested)</text>
+
+      <!-- Drop-Down Tub -->
+      <rect x="16.8" y="211.3" width="344.4" height="136.1" fill="#1f2937" stroke="#e2e8f0" stroke-width="1.5" rx="12"/>
+      <rect x="21.8" y="234.8" width="334.3" height="107.5" fill="#0f172a" stroke="#475569" rx="8"/>
+      <!-- Tub Red Magnets -->
+      <circle cx="71.4" cy="220.5" r="5.5" fill="#dc2626" stroke="#fca5a5" stroke-width="1.3"/>
+      <circle cx="189.0" cy="220.5" r="5.5" fill="#dc2626" stroke="#fca5a5" stroke-width="1.3"/>
+      <circle cx="306.6" cy="220.5" r="5.5" fill="#dc2626" stroke="#fca5a5" stroke-width="1.3"/>
+      <text x="189" y="294" fill="#e2e8f0" font-size="11" font-weight="bold" text-anchor="middle">SUNGLASSES TUB (164 × 56 × 44 mm)</text>
+      <text x="189" y="310" fill="#94a3b8" font-size="9.5" text-anchor="middle">Plate 1: 164 × 168 mm (6 parts) | Debossed Z=0 Name</text>
+    </g>
+
+    <!-- Separate Plate 2 callout bar at bottom of Panel 1 -->
+    <rect x="20" y="404" width="480" height="26" fill="#0f172a" stroke="#38bdf8" stroke-dasharray="4,3" rx="4"/>
+    <text x="260" y="421" fill="#bae6fd" font-size="10.5" text-anchor="middle">Plate 2 (pin_only): Printed Snap Pin — 151.3 mm × 6.0 mm × 4.2 mm (flat base)</text>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- PANEL 2 (TOP-RIGHT): CLIP LOCK + MOUNTING DIRECTION (580,82 -> 590x295)-->
+  <!-- ====================================================================== -->
+  <g transform="translate(580,82)">
+    <text x="0" y="-8" fill="#fbbf24" font-size="12.5" font-weight="bold">2. MATCHED-TAPER (0.10) CLIP LOCK &amp; VISOR MOUNTING DIRECTION</text>
+    <rect x="0" y="0" width="590" height="295" fill="#1e293b" stroke="#475569" stroke-width="1.5" rx="6"/>
+
+    <!-- Direction header arrows -->
+    <text x="20" y="24" fill="#38bdf8" font-size="10.5" font-weight="bold">← DRIVER SIDE (Front Pull Ledge, ~12 mm past clip)</text>
+    <text x="570" y="24" fill="#94a3b8" font-size="10.5" font-weight="bold" text-anchor="end">WINDSCREEN SIDE (Hinge) →</text>
+
+    <!-- Sun Visor slab -->
+    <rect x="95" y="108" width="465" height="26" fill="#475569" stroke="#94a3b8" stroke-dasharray="4,3"/>
+    <text x="455" y="125" fill="#e2e8f0" font-size="11" font-weight="bold">SUN VISOR (3–5 mm)</text>
+
+    <!-- Rigid C-Jaw -->
+    <path d="M 65,62 L 365,62 L 365,82 L 146,102 L 95,102 L 95,134 L 365,134 L 365,164 L 65,164 Z" fill="#334155" stroke="#cbd5e1" stroke-width="1.5"/>
+    <!-- Lower sawtooth teeth -->
+    <polygon points="135,134 152,134 140,127" fill="#cbd5e1"/>
+    <polygon points="175,134 192,134 180,127" fill="#cbd5e1"/>
+    <polygon points="215,134 232,134 220,127" fill="#cbd5e1"/>
+    <polygon points="255,134 272,134 260,127" fill="#cbd5e1"/>
+    <polygon points="295,134 312,134 300,127" fill="#cbd5e1"/>
+
+    <!-- Amber Sliding Wedge -->
+    <polygon points="186,108 365,108 365,84 186,100" fill="#d97706" stroke="#fde68a" stroke-width="1.5"/>
+    <polygon points="205,108 221,108 217,114" fill="#fde68a"/>
+    <polygon points="235,108 251,108 247,114" fill="#fde68a"/>
+    <polygon points="265,108 281,108 277,114" fill="#fde68a"/>
+    <polygon points="295,108 311,108 307,114" fill="#fde68a"/>
+    <polygon points="325,108 341,108 337,114" fill="#fde68a"/>
+    <rect x="365" y="70" width="20" height="32" fill="#f59e0b" stroke="#fde68a" rx="2"/>
+    <line x1="435" y1="86" x2="391" y2="86" stroke="#fbbf24" stroke-width="2.5"/>
+    <polygon points="391,86 401,80 401,92" fill="#fbbf24"/>
+    <text x="442" y="90" fill="#fde68a" font-size="11" font-weight="bold">Stop @ 20 mm</text>
+
+    <!-- Dovetail + Frame (showing ~12mm front pull ledge overhang to the left) -->
+    <polygon points="190,164 240,164 227,150 203,150" fill="#0ea5e9" stroke="#bae6fd" stroke-width="1.5"/>
+    <rect x="20" y="164" width="380" height="24" fill="#0369a1" stroke="#7dd3fc" rx="2"/>
+    <text x="215" y="180" fill="#f0f9ff" font-size="10.5" font-weight="bold" text-anchor="middle">FRAME + X-ALIGNED DOVETAIL RAIL (Full-Height Stop Wall)</text>
+    <!-- Front overhang bracket -->
+    <line x1="20" y1="202" x2="65" y2="202" stroke="#38bdf8" stroke-width="1.5"/>
+    <line x1="20" y1="196" x2="20" y2="208" stroke="#38bdf8" stroke-width="1.5"/>
+    <line x1="65" y1="196" x2="65" y2="208" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="74" y="206" fill="#bae6fd" font-size="10.5">~12 mm front ledge overhang (one-finger pull)</text>
+
+    <!-- Side gap note -->
+    <text x="20" y="242" fill="#cbd5e1" font-size="10.5">• Wedge travel: 45 → 20 mm (1.5 mm bite); 20° push-in / 52° back-out ratchet.</text>
+    <text x="20" y="260" fill="#cbd5e1" font-size="10.5">• Lower jaw sawtooth ribs resist visor pull-off; full-height inner dovetail stop.</text>
+    <text x="20" y="278" fill="#fca5a5" font-size="10.5">• Open item: ~6.8 mm side gap between frame (Z=7) and visor (Z=13.0–13.8).</text>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- PANEL 3 (BOTTOM-LEFT): NEW HINGE & PRINTED SNAP PIN VIEW               -->
+  <!-- ====================================================================== -->
+  <g transform="translate(30,552)">
+    <text x="0" y="-8" fill="#38bdf8" font-size="12.5" font-weight="bold">3. HINGE AXIS &amp; PRINTED SNAP PIN VIEW (EAR – 7 KNUCKLES – EAR)</text>
+    <rect x="0" y="0" width="520" height="184" fill="#1e293b" stroke="#475569" stroke-width="1.5" rx="6"/>
+
+    <!-- Top longitudinal view of hinge stack (scale 2.8 px/mm, centered at X=260, Y=64) -->
+    <!-- Outer ears at X=+/-70 (w=6): [-73..-67] and [+67..+73] -> px: [55.6..72.4] and [447.6..464.4] -->
+    <rect x="55.6"  y="32" width="16.8" height="44" fill="#0ea5e9" stroke="#bae6fd" rx="2"/>
+    <rect x="447.6" y="32" width="16.8" height="44" fill="#0ea5e9" stroke="#bae6fd" rx="2"/>
+
+    <!-- 7 interleaved knuckles (each 18mm = 50.4px, gap 0.35mm ~ 1px): total 128.1mm = 358.7px -> [80.6..439.4] -->
+    <!-- Even (Tub): 0, 2, 4, 6; Odd (Frame): 1, 3, 5 -->
+    <rect x="80.6"  y="34" width="50.4" height="40" fill="#334155" stroke="#e2e8f0" rx="2"/>
+    <rect x="132.0" y="34" width="50.4" height="40" fill="#475569" stroke="#94a3b8" rx="2"/>
+    <rect x="183.4" y="34" width="50.4" height="40" fill="#334155" stroke="#e2e8f0" rx="2"/>
+    <rect x="234.8" y="34" width="50.4" height="40" fill="#475569" stroke="#94a3b8" rx="2"/>
+    <rect x="286.2" y="34" width="50.4" height="40" fill="#334155" stroke="#e2e8f0" rx="2"/>
+    <rect x="337.6" y="34" width="50.4" height="40" fill="#475569" stroke="#94a3b8" rx="2"/>
+    <rect x="389.0" y="34" width="50.4" height="40" fill="#334155" stroke="#e2e8f0" rx="2"/>
+
+    <!-- Labels inside knuckles -->
+    <text x="64"  y="24" fill="#bae6fd" font-size="9" text-anchor="middle">Ear</text>
+    <text x="106" y="24" fill="#e2e8f0" font-size="9" text-anchor="middle">T0</text>
+    <text x="157" y="24" fill="#cbd5e1" font-size="9" text-anchor="middle">F1</text>
+    <text x="209" y="24" fill="#e2e8f0" font-size="9" text-anchor="middle">T2</text>
+    <text x="260" y="24" fill="#cbd5e1" font-size="9" text-anchor="middle">F3</text>
+    <text x="311" y="24" fill="#e2e8f0" font-size="9" text-anchor="middle">T4</text>
+    <text x="363" y="24" fill="#cbd5e1" font-size="9" text-anchor="middle">F5</text>
+    <text x="414" y="24" fill="#e2e8f0" font-size="9" text-anchor="middle">T6</text>
+    <text x="456" y="24" fill="#bae6fd" font-size="9" text-anchor="middle">Ear</text>
+
+    <!-- Printed Snap Pin passing coaxially through center (Y=54) -->
+    <!-- Head at left of left ear -->
+    <rect x="47.0" y="42" width="7.6" height="24" fill="#f59e0b" stroke="#fef3c7" rx="1.5"/>
+    <!-- Shaft through ears & 7 knuckles -->
+    <rect x="54.6" y="48" width="410.8" height="12" fill="#f59e0b" fill-opacity="0.88" stroke="#fef3c7" stroke-width="1"/>
+    <!-- Slotted Snap Tip exiting right ear -->
+    <polygon points="465.4,44 476.0,49 476.0,59 465.4,64" fill="#f59e0b" stroke="#fef3c7" stroke-width="1"/>
+    <!-- Flex slot line -->
+    <line x1="444" y1="54" x2="476.5" y2="54" stroke="#0f172a" stroke-width="2.5"/>
+
+    <!-- Cross-section inset note + specs (all well within 520px width) -->
+    <text x="16" y="102" fill="#fef3c7" font-size="10.5" font-weight="bold">Snap Pin (pin_only): Head Ø6 | Shaft Ø3.0 (flat Z=0) | Tip Ø4.2→2.6 | L = 151.3 mm</text>
+    <text x="16" y="122" fill="#cbd5e1" font-size="10.5">• Full-height frame ears (Z=0..7 mm) bored with Ø3.6 mm +Z teardrop (150 mm).</text>
+    <text x="16" y="140" fill="#cbd5e1" font-size="10.5">• Push pin left-to-right until split tip clicks past far ear; squeeze tip to remove.</text>
+    <text x="16" y="158" fill="#cbd5e1" font-size="10.5">• Outboard drop-stop tabs engage ears at 76°; 0.00 mm³ overlap from 0° to 74°.</text>
+    <text x="16" y="174" fill="#fbbf24" font-size="10">• Thin wall note: 0.95 mm PETG wall remains above Ø3.6 mm teardrop tip (7.0 mm ear).</text>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- PANEL 4 (BOTTOM-RIGHT): MAGNET POLARITY MAP (580,410 -> 590x326)       -->
+  <!-- ====================================================================== -->
+  <g transform="translate(580,410)">
+    <text x="0" y="-8" fill="#34d399" font-size="12.5" font-weight="bold">4. SYMMETRIC 1-TO-1 MAGNET POLARITY &amp; SCOOP CLEARANCE</text>
+    <rect x="0" y="0" width="590" height="326" fill="#1e293b" stroke="#475569" stroke-width="1.5" rx="6"/>
+
+    <!-- Upper Frame Bar -->
+    <rect x="45" y="34" width="500" height="32" fill="#334155" stroke="#94a3b8" rx="4"/>
+    <text x="295" y="54" fill="#e2e8f0" font-size="11" font-weight="bold" text-anchor="middle">FIXED SKELETAL FRAME (Hidden Inside: 0.40 mm Skin at Z=0)</text>
+
+    <!-- Blue Frame Magnets -->
+    <rect x="95"  y="56" width="38" height="18" fill="#2563eb" stroke="#93c5fd" rx="2"/>
+    <rect x="276" y="56" width="38" height="18" fill="#2563eb" stroke="#93c5fd" rx="2"/>
+    <rect x="457" y="56" width="38" height="18" fill="#2563eb" stroke="#93c5fd" rx="2"/>
+    <text x="114" y="69" fill="#ffffff" font-size="10.5" font-weight="bold" text-anchor="middle">S ↓</text>
+    <text x="295" y="69" fill="#ffffff" font-size="10.5" font-weight="bold" text-anchor="middle">S ↓</text>
+    <text x="476" y="69" fill="#ffffff" font-size="10.5" font-weight="bold" text-anchor="middle">S ↓</text>
+
+    <!-- Attraction lines -->
+    <line x1="114" y1="78" x2="114" y2="146" stroke="#34d399" stroke-width="2" stroke-dasharray="5,3"/>
+    <line x1="295" y1="78" x2="295" y2="146" stroke="#34d399" stroke-width="2" stroke-dasharray="5,3"/>
+    <line x1="476" y1="78" x2="476" y2="146" stroke="#34d399" stroke-width="2" stroke-dasharray="5,3"/>
+    <text x="114" y="116" fill="#6ee7b7" font-size="10.5" text-anchor="middle">X = -56</text>
+    <text x="295" y="116" fill="#6ee7b7" font-size="10.5" text-anchor="middle">X = 0</text>
+    <text x="476" y="116" fill="#6ee7b7" font-size="10.5" text-anchor="middle">X = +56</text>
+
+    <!-- Lower Tub Front Rim -->
+    <rect x="45" y="158" width="500" height="36" fill="#1f2937" stroke="#e2e8f0" rx="4"/>
+    <text x="295" y="182" fill="#e2e8f0" font-size="11" font-weight="bold" text-anchor="middle">MOVING TUB FRONT LEDGE (Hidden Inside: 0.40 mm Skin at Z=44)</text>
+
+    <!-- Red Tub Magnets -->
+    <rect x="95"  y="148" width="38" height="18" fill="#dc2626" stroke="#fca5a5" rx="2"/>
+    <rect x="276" y="148" width="38" height="18" fill="#dc2626" stroke="#fca5a5" rx="2"/>
+    <rect x="457" y="148" width="38" height="18" fill="#dc2626" stroke="#fca5a5" rx="2"/>
+    <text x="114" y="161" fill="#ffffff" font-size="10.5" font-weight="bold" text-anchor="middle">N ↑</text>
+    <text x="295" y="161" fill="#ffffff" font-size="10.5" font-weight="bold" text-anchor="middle">N ↑</text>
+    <text x="476" y="161" fill="#ffffff" font-size="10.5" font-weight="bold" text-anchor="middle">N ↑</text>
+
+    <!-- Clean multi-line engineering notes (zero horizontal overflow) -->
+    <text x="22" y="226" fill="#e2e8f0" font-size="11" font-weight="bold">Assembly &amp; Tolerance Notes (5 × 3 mm Neodymium Discs):</text>
+    <text x="22" y="246" fill="#cbd5e1" font-size="10.5">• Mark TOP of a single 6-magnet stack; insert ALL 6 with mark UP (zero glue!).</text>
+    <text x="22" y="266" fill="#cbd5e1" font-size="10.5">• Bambu Studio Pauses (0.20mm): Pause 1 = Layer 19 (Frame) | Pause 2 = Layer 219 (Tub).</text>
+    <text x="22" y="286" fill="#cbd5e1" font-size="10.5">• Thumb scoop stops at Y = 61.6 mm (0.8 mm clear of X = 0 bore at Y = 62.4 mm).</text>
+    <text x="22" y="306" fill="#cbd5e1" font-size="10.5">• Captive bore: Ø5.15 × 3.20 mm (0.20mm nozzle clear); Coupon tests 5.05/5.15/5.25.</text>
+  </g>
+</svg>

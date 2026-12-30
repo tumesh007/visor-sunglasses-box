@@ -1,0 +1,21 @@
+# Agent / workflow prompts (never commit)
+ANTIGRAVITY_PROMPT.md
+*PROMPT*.md
+
+# Generated 3D exports & slicer files
+*.stl
+*.3mf
+*.obj
+*.gcode
+*.bgcode
+
+# Python & OS clutter
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+*.bak
+*.swp
+tmp/

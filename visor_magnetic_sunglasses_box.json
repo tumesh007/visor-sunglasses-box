@@ -1,0 +1,123 @@
+{
+  "parameterSets": {
+    "Thin_Visor_4mm_3Pairs_TUMESH": {
+      "export_mode": "plate_all",
+      "visor_thick": "4.0",
+      "magnet_pairs": "3",
+      "mag_d_clear": "0.15",
+      "box_len": "164.0",
+      "box_w": "56.0",
+      "box_h": "44.0",
+      "cover_text": "TUMESH",
+      "cover_text_face": "bottom",
+      "cover_text_size": "14.0",
+      "cover_text_depth": "0.40",
+      "mag_embed": "true",
+      "mag_skin": "0.40",
+      "cover_tagline": ""
+    },
+    "Thin_Visor_4mm_3Pairs_Blank": {
+      "export_mode": "plate_all",
+      "visor_thick": "4.0",
+      "magnet_pairs": "3",
+      "mag_d_clear": "0.15",
+      "box_len": "164.0",
+      "box_w": "56.0",
+      "box_h": "44.0",
+      "cover_text": "",
+      "cover_text_face": "none",
+      "mag_embed": "true",
+      "mag_skin": "0.40",
+      "cover_tagline": ""
+    },
+    "Thin_Visor_4mm_2Pairs_Plate": {
+      "export_mode": "plate_all",
+      "visor_thick": "4.0",
+      "magnet_pairs": "2",
+      "mag_d_clear": "0.15",
+      "box_len": "164.0",
+      "box_w": "56.0",
+      "box_h": "44.0",
+      "cover_text": "TUMESH",
+      "cover_text_face": "bottom",
+      "mag_embed": "true",
+      "mag_skin": "0.40"
+    },
+    "Thin_Visor_3mm_Tight_Plate": {
+      "export_mode": "plate_all",
+      "visor_thick": "3.0",
+      "magnet_pairs": "3",
+      "mag_d_clear": "0.15",
+      "box_len": "164.0",
+      "box_w": "56.0",
+      "box_h": "44.0",
+      "cover_text": "TUMESH",
+      "cover_text_face": "bottom",
+      "mag_embed": "true",
+      "mag_skin": "0.40"
+    },
+    "Thin_Visor_5mm_MaxNested_Plate": {
+      "export_mode": "plate_all",
+      "visor_thick": "5.0",
+      "magnet_pairs": "3",
+      "mag_d_clear": "0.15",
+      "box_len": "164.0",
+      "box_w": "56.0",
+      "box_h": "44.0",
+      "cover_text": "TUMESH",
+      "cover_text_face": "bottom",
+      "mag_embed": "true",
+      "mag_skin": "0.40"
+    },
+    "Padded_Core_14mm_BodyPlate": {
+      "export_mode": "plate_body",
+      "visor_thick": "14.0",
+      "magnet_pairs": "3",
+      "mag_d_clear": "0.15",
+      "box_len": "164.0",
+      "box_w": "56.0",
+      "box_h": "44.0",
+      "cover_text": "TUMESH",
+      "cover_text_face": "bottom",
+      "mag_embed": "true",
+      "mag_skin": "0.40"
+    },
+    "Padded_Core_14mm_ClipsPlate": {
+      "export_mode": "plate_clips",
+      "visor_thick": "14.0",
+      "magnet_pairs": "3"
+    },
+    "Printed_Snap_Pin_Only": {
+      "export_mode": "pin_only"
+    },
+    "Assembly_Open_55deg_Preview": {
+      "export_mode": "assembly",
+      "open_angle": "55",
+      "wedge_lock_pct": "65",
+      "visor_thick": "4.0",
+      "magnet_pairs": "3",
+      "show_magnets": "true",
+      "cover_text": "TUMESH",
+      "cover_text_face": "bottom"
+    },
+    "Thin_Visor_4mm_Name_And_Tagline": {
+      "export_mode": "plate_all",
+      "visor_thick": "4.0",
+      "magnet_pairs": "3",
+      "mag_d_clear": "0.15",
+      "box_len": "164.0",
+      "box_w": "56.0",
+      "box_h": "44.0",
+      "cover_text": "TUMESH",
+      "cover_tagline": "DRIVE SAFE",
+      "cover_text_face": "bottom",
+      "cover_text_size": "13.0",
+      "cover_tagline_size": "6.5",
+      "cover_line_gap": "4.0",
+      "cover_text_depth": "0.40",
+      "mag_embed": "true",
+      "mag_skin": "0.40"
+    }
+  },
+  "fileFormatVersion": "1"
+}
