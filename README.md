@@ -4,6 +4,8 @@ Parametric OpenSCAD car sun-visor sunglasses enclosure engineered for the **Bamb
 
 > **Status:** CAD geometry & CSG verified; **awaiting first physical PETG test print**. Run `tolerance_test_coupon.scad` before printing the full plate.
 
+**Interactive 3D Viewer & Customizer:** Open `index.html` locally or via GitHub Pages at `https://tumesh007.github.io/visor-sunglasses-box/`.
+
 ![CAD Blueprint](assembly_and_dimensions.svg)
 
 ## Key Features
@@ -22,6 +24,7 @@ Parametric OpenSCAD car sun-visor sunglasses enclosure engineered for the **Bamb
 | `verify.py` | Automated OpenSCAD + Trimesh/Manifold3D acceptance suite (verifies captive voids, sealed `0.40 mm` skins, swing, drop-stop, wedge, and snap pin) |
 | `assembly_and_dimensions.svg` | 4-panel vector CAD blueprint |
 | `PRINT_AND_ASSEMBLY_GUIDE.md` | Standalone step-by-step print, layer-pause, magnet polarity & assembly guide |
+| `index.html` | Interactive Three.js 3D CAD viewer & parameter customizer (GitHub Pages ready; downloads tuned `.scad`) |
 
 ## Bill of Materials
 * **6 × `5 × 3 mm` Neodymium disc magnets** (N35 or stronger; N42/N52 recommended because `0.80 mm` total plastic skin reduces peak contact pull by ~53% while still leaving `~1.1–1.6 kgf` holding force across 3 pairs)

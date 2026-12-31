@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Visor Sunglasses Box v1.3.3 — 3D CAD Viewer &amp; Customizer</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #111827;
+    --panel-2: #1e293b;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --amber: #f59e0b;
+    --emerald: #10b981;
+    --rose: #f43f5e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 340px 1fr;
+  }
+  @media (max-width: 900px) {
+    body { grid-template-columns: 1fr; grid-template-rows: 52vh 48vh; }
+    aside { order: 2; border-right: none; border-top: 1px solid var(--border); }
+  }
+  aside {
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 14px 16px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand h1 { font-size: 14px; font-weight: 700; letter-spacing: 0.2px; }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    white-space: nowrap;
+  }
+  .section {
+    background: rgba(30, 41, 59, 0.55);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--accent);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .mode-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  button {
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button:hover { border-color: var(--accent); background: #263449; }
+  button.active {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: var(--accent);
+    color: #e0f2fe;
+  }
+  button.primary {
+    background: #0284c7;
+    border-color: #38bdf8;
+    color: #fff;
+  }
+  button.primary:hover { background: #0369a1; }
+  label.row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .row-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--text);
+    font-size: 12px;
+  }
+  .val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent); font-size: 11.5px; }
+  input[type="text"], select {
+    width: 100%;
+    background: #0f172a;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 6px 8px;
+    font-size: 12.5px;
+    font-family: inherit;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .warn {
+    font-size: 11px;
+    line-height: 1.4;
+    padding: 6px 8px;
+    border-radius: 5px;
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fde68a;
+    display: none;
+  }
+  .warn.show { display: block; }
+  .info-note {
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .btn-stack { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  main {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 50% 42%, #17253b 0%, #0b1120 75%);
+  }
+  #viewport { width: 100%; height: 100%; display: block; }
+  .hud-top {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+    gap: 10px;
+  }
+  .hud-card {
+    pointer-events: auto;
+    background: rgba(15, 23, 42, 0.84);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(71, 85, 105, 0.7);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 11.5px;
+    line-height: 1.45;
+    max-width: 440px;
+  }
+  .hud-card strong { color: #f8fafc; }
+  .hud-pill {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    margin-right: 4px;
+  }
+  .pill-cyan { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+  .pill-amber { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+  .pill-green { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+  .hud-bottom {
+    position: absolute;
+    bottom: 12px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    pointer-events: none;
+    gap: 10px;
+  }
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    background: #065f46;
+    color: #ecfdf5;
+    border: 1px solid #34d399;
+    padding: 8px 13px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.2s ease;
+    pointer-events: none;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <div>
+        <h1>Visor Sunglasses Box</h1>
+        <div class="info-note">A1 Mini (180×180) · PETG · Zero Supports</div>
+      </div>
+      <span class="badge">v1.3.3</span>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span>Inspection View</span></div>
+      <div class="mode-grid">
+        <button id="btn-driver" class="active" data-mode="driver">Driver View (Name)</button>
+        <button id="btn-xray" data-mode="xray">Captive Magnets</button>
+        <button id="btn-assembled" data-mode="assembled">Assembled (Open)</button>
+        <button id="btn-bed" data-mode="bed">A1 Mini Bed</button>
+      </div>
+      <div id="bed-subcontrols" style="display:none; grid-template-columns:1fr 1fr; gap:6px; margin-top:2px;">
+        <button id="btn-plate1" class="active">Plate 1 (plate_all)</button>
+        <button id="btn-plate2">Plate 2 (pin_only)</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span>Name &amp; Tagline (0.40 mm Deboss)</span></div>
+      <label class="row">
+        <span class="row-head"><span>Main Name (cover_text)</span></span>
+        <input id="inp-name" type="text" value="TUMESH" maxlength="18" placeholder="Leave blank for plain cover" />
+      </label>
+      <label class="row">
+        <span class="row-head"><span>Optional Tagline (cover_tagline)</span></span>
+        <input id="inp-tag" type="text" value="DRIVE SAFE" maxlength="26" placeholder="Optional 2nd line" />
+      </label>
+      <label class="row">
+        <span class="row-head"><span>Placement (cover_text_face)</span></span>
+        <select id="sel-face">
+          <option value="bottom" selected>Bottom Belly (Z=0, Recommended)</option>
+          <option value="front">Driver-Facing Front Wall</option>
+          <option value="both">Both Bottom &amp; Front Wall</option>
+          <option value="none">None (Plain Exterior)</option>
+        </select>
+      </label>
+      <label class="row">
+        <span class="row-head"><span>Name Size</span><span class="val" id="val-nsz">13.0 mm</span></span>
+        <input id="rng-nsz" type="range" min="8" max="20" step="0.5" value="13" />
+      </label>
+      <label class="row">
+        <span class="row-head"><span>Tagline Size</span><span class="val" id="val-tsz">6.5 mm</span></span>
+        <input id="rng-tsz" type="range" min="4.5" max="10" step="0.5" value="6.5" />
+      </label>
+      <label class="row">
+        <span class="row-head"><span>Line Gap</span><span class="val" id="val-gap">4.0 mm</span></span>
+        <input id="rng-gap" type="range" min="2" max="8" step="0.5" value="4" />
+      </label>
+      <div id="warn-stroke" class="warn">
+        Tagline &lt; 6.0 mm: strokes drop below 0.96 mm (2.4× 0.4 mm nozzle widths) and may blur on textured PEI. Keep ≥ 6.0 mm Bold.
+      </div>
+      <label class="check-row">
+        <input id="chk-safezone" type="checkbox" />
+        <span>Show 148 × 40 mm flat bottom safe zone</span>
+      </label>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span>Mechanics &amp; Fit Controls</span></div>
+      <label class="row">
+        <span class="row-head"><span>Tub Swing Angle (76° Stop)</span><span class="val" id="val-open">0°</span></span>
+        <input id="rng-open" type="range" min="0" max="76" step="1" value="0" />
+      </label>
+      <label class="row">
+        <span class="row-head"><span>Wedge Lock Engagement</span><span class="val" id="val-wedge">75%</span></span>
+        <input id="rng-wedge" type="range" min="0" max="100" step="1" value="75" />
+      </label>
+      <label class="row">
+        <span class="row-head"><span>Snap Hinge Pin Insertion</span><span class="val" id="val-pin">100%</span></span>
+        <input id="rng-pin" type="range" min="0" max="100" step="1" value="100" />
+      </label>
+      <label class="row">
+        <span class="row-head"><span>Sun Visor Thickness</span><span class="val" id="val-visor">4.0 mm</span></span>
+        <input id="rng-visor" type="range" min="3" max="16" step="0.5" value="4" />
+      </label>
+      <div id="warn-nest" class="warn">
+        visor_thick &gt; 5.0 mm: clips no longer nest inside frame window on Plate 1. Export <code>plate_body</code> and <code>plate_clips</code> separately.
+      </div>
+      <label class="row">
+        <span class="row-head"><span>5×3 mm Magnet Pairs (Captive 0.40 mm Skin)</span></span>
+        <select id="sel-mags">
+          <option value="3" selected>3 Pairs (6 Magnets · ~1.11–1.60 kgf)</option>
+          <option value="2">2 Pairs (4 Magnets · ~0.74–1.06 kgf)</option>
+        </select>
+      </label>
+      <button id="btn-anim-pin">▶ Animate Snap-Pin Click</button>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span>Export to OpenSCAD / Bambu Studio</span></div>
+      <div class="btn-stack">
+        <button id="btn-copy-params">Copy SCAD Params</button>
+        <button id="btn-dl-scad" class="primary">Download .SCAD</button>
+      </div>
+      <div class="info-note">
+        Downloads the verified <strong>v1.3.3</strong> OpenSCAD model with your live text, visor thickness, and magnet count pre-filled. Slice in Bambu Studio (PETG, 0.20 mm layers) with pauses at <strong>Layer 19</strong> &amp; <strong>Layer 219</strong>.
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <canvas id="viewport"></canvas>
+    <div class="hud-top">
+      <div class="hud-card" id="hud-context">
+        <div><span class="hud-pill pill-cyan">DRIVER UNDERSIDE VIEW</span><span class="hud-pill pill-green">0.40 mm DEBOSS</span></div>
+        <div style="margin-top:4px; color:#cbd5e1;">
+          Looking up at the closed box from the driver's seat. Text on Z=0 is mirrored on the build plate so it reads upright left-to-right.
+        </div>
+      </div>
+      <div class="hud-card" id="hud-specs" style="text-align:right;">
+        <div><strong>164 × 56 × 44 mm</strong> (Int: 159.2 × 51.2 × 41.6)</div>
+        <div style="color:#94a3b8;">Pauses: <strong style="color:#fde68a;">L19</strong> (Frame) &amp; <strong style="color:#fde68a;">L219</strong> (Tub) · All 6 Dots <strong>UP ↑</strong></div>
+      </div>
+    </div>
+    <div class="hud-bottom">
+      <div class="hud-card" style="font-size:11px; color:#94a3b8;">
+        Drag to orbit · Scroll to zoom · Right-drag to pan · Preview uses procedural WebGL meshes matching v1.3.3 OpenSCAD coordinates
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast">Copied!</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const BASE_SCAD_TEMPLATE = "// ============================================================================\n// Magnetic Lidless Sun Visor Sunglasses Box (v1.3.3 \u2014 Captive Magnets + Name/Tagline)\n// Designed for Bambu Lab A1 Mini (180x180mm) | Zero Supports | PETG Recommended\n// ============================================================================\n// Mechanical Architecture:\n//   1. Visor-as-Cover: Open-top drop-down tub seals flush against a slim\n//      skeletal frame so your car's sun visor acts as the dust cover.\n//   2. Glue-Free Captive 5x3mm Magnetic Lock: Magnets are dropped in during\n//      two Bambu Studio layer pauses and permanently sealed beneath 0.40mm\n//      (2-layer) PETG skins on BOTH the frame and tub \u2014 completely invisible,\n//      zero glue, and impossible to pull out.\n//        - Pause 1 (Frame): Layer 19  (bridges at Z = 3.60mm)\n//        - Pause 2 (Tub):   Layer 219 (bridges at Z = 43.60mm)\n//        - Polarity rule:   Insert ALL 6 magnets with the SAME marked pole UP.\n//   3. 3-Stage Mechanical Locking Clips: Twin side-printed C-jaws mounted via\n//      side-loading (X-axis) dovetail rails at X = +/-52mm with full-height\n//      stop walls, internal sawtooth ribs, and matched-taper (0.10) wedges.\n//   4. All-Printed Snap-Pin Hinge (76-deg Drop-Stop): Full-height bored frame\n//      ears + 7 interleaved knuckles accept a separately printed flat-bottomed\n//      PETG snap pin (3.0mm shaft, 3.6mm teardrop bore, 151.3mm length).\n// ============================================================================\n\n/* [View & Export Mode] */\n// \"plate_all\": Full A1 Mini print plate (nests clips only when visor_thick <= 5mm; pin printed separately)\n// \"plate_body\": Tub + Frame only | \"plate_clips\": Clips + Wedges only | \"pin_only\": Printed snap hinge pin\n// \"assembly\": Assembled preview (hinge faces windscreen, front pull ledge faces driver)\nexport_mode = \"plate_all\"; // [plate_all, plate_body, plate_clips, pin_only, assembly, tub_only, frame_only, clip_only, wedge_only]\n\n/* [Assembly Preview Controls (assembly mode only)] */\nopen_angle     = 55;   // [0:5:75] Tub swing angle (degrees; drop-stop hits at ~76 deg)\nwedge_lock_pct = 65;   // [0:5:100] Locking wedge engagement (%)\nshow_magnets   = true; // Show internal magnet polarity preview (use wireframe/X-ray to see inside)\n\n/* [Sun Visor & Clip Parameters (Measure with Caliper)] */\nvisor_thick    = 4.0;  // [3.0:0.5:20.0] Visor thickness at clip zone (mm)\nclip_width     = 24.0; // [18.0:1.0:28.0] Width of each visor clip (mm)\nclip_depth     = 50.0; // [36.0:2.0:58.0] Clip throat depth onto visor (mm)\nclip_x_offset  = 52.0; // Center X offset of twin dovetail clip rails (mm)\ntooth_depth    = 0.8;  // [0.4:0.1:1.2] Internal angled sawtooth grip bite (mm)\n\n/* [Sunglasses Tub Dimensions (mm)] */\nbox_len        = 164.0; // [145.0:1.0:172.0] Outer length (Interior = box_len - 4.8)\nbox_w          = 56.0;  // [48.0:1.0:64.0]  Outer width  (Interior = box_w - 4.8)\nbox_h          = 44.0;  // [36.0:1.0:52.0]  Outer height (Interior = box_h - 2.4)\nwall           = 2.4;   // Shell wall thickness (6 perimeters @ 0.4mm nozzle)\ncorner_r       = 8.0;   // Outer rounded corner radius\n\n/* [Personalised Debossed Name & Tagline (Zero Supports)] */\n// Debossed 0.40mm into tub exterior (2 layers @ 0.20mm; leaves 2.0mm solid PETG)\n// Keep tagline >= 6.0mm tall for crisp 0.4mm nozzle printing on textured PEI\ncover_text         = \"TUMESH\"; // Main name / title (leave \"\" to disable)\ncover_tagline      = \"\";       // Optional 2nd line tagline (e.g. \"DRIVE SAFE\", \"\" = single-line name)\ncover_text_face    = \"bottom\"; // [bottom, front, both, none] bottom=underside belly (Z=0), front=driver wall\ncover_text_size    = 14.0;     // [8.0:0.5:20.0] Main name height (mm; front auto-caps at 10.5mm when 2 lines)\ncover_tagline_size = 6.5;      // [6.0:0.5:10.0] Tagline height (mm; >= 6.0mm recommended for 0.4mm nozzle)\ncover_line_gap     = 4.0;      // [2.0:0.5:8.0]  Vertical spacing between name and tagline (mm)\ncover_text_depth   = 0.40;     // [0.20:0.20:0.80] Recess depth (keep <= 0.6mm for clean bridges)\ncover_text_font    = \"Liberation Sans:style=Bold\";\ncover_tagline_font = \"Liberation Sans:style=Bold\"; // Bold stays readable at 6-7mm on textured PEI\n\n/* [5x3mm Neodymium Magnet Lock (Captive Print-Pause Embedded)] */\nmagnet_pairs   = 3;     // [2, 3] Symmetric pairs (3 recommended when embedded for >1 kgf holding force)\nmag_embed      = true;  // true=sealed inside print via layer pause (no glue/invisible); false=open glue pockets\nmag_skin       = 0.40;  // [0.40:0.20:0.80] Sealed plastic skin over mating face (0.40mm = 2 layers @ 0.20mm)\nmag_d          = 5.0;   // Nominal magnet diameter (mm)\nmag_h          = 3.0;   // Nominal magnet height (mm)\nmag_d_clear    = 0.15;  // Snug press-fit bore clearance (keeps magnets from jumping to A1 Mini hotend!)\nmag_h_clear    = 0.20;  // Vertical nozzle clearance above magnet (0.20mm = 1 exact layer @ 0.20mm)\n\n/* [Hinge & Dovetail Tolerances (mm)] */\npin_d          = 3.6;   // Hinge bore diameter for printed 3.0mm snap pin\nhinge_gap      = 0.35;  // Axial clearance between alternating knuckles\ndt_clear       = 0.25;  // Dovetail slide-fit clearance per side\nwedge_clear    = 0.22;  // Sliding wedge clearance\n\n/* [Hidden Derived Constants] */\n$fn            = 48;\nframe_h        = 7.0;                // Skeletal frame thickness\nhinge_r        = frame_h / 2;        // 3.5mm coaxial barrel radius\nhinge_offset   = hinge_r + 1.1;      // 4.6mm from hinge axis (Y=0) to rear outer wall\nmag_boss_ext   = 8.8;                // Front outward magnet boss ledge depth\nmag_y          = hinge_offset + box_w + mag_boss_ext / 2; // 65.0mm identical Y for ALL magnets\nmag_cav_d      = mag_d + mag_d_clear; // 5.15mm default snug bore\nmag_cav_h      = mag_h + mag_h_clear; // 3.20mm exact 16-layer cavity height\ndt_narrow      = 10.0;               // Male dovetail base width (along Y)\ndt_h           = 3.0;                // Male dovetail height (45-deg flare -> wide = 16.0mm)\ndt_wide        = dt_narrow + 2 * dt_h;\nknuckle_n      = 7;                  // Odd: 4 on tub (outer), 3 on frame (inner)\nknuckle_l      = 18.0;               // Length per knuckle\nclip_y_start   = hinge_offset + 3.0; // Rear bend Y position of clips on frame\n\n// Matched-taper wedge clamp (0.10 slope = 5.71 deg, self-holding friction)\nbase_t         = 6.0;                // Lower jaw thickness (houses female dovetail)\nupper_t        = 6.5;                // Upper jaw thickness\ntaper          = 0.10;               // Matched roof & wedge slope\nwedge_h0       = 2.0;                // Wedge leading tip height\nwedge_in       = 20.0;               // Deepest wedge tip position from clip spine\nbite_max       = 1.5;                // Max downward clamp travel below upper ceiling\nroof0          = wedge_h0 + wedge_clear - bite_max - taper * wedge_in;\n\n// Outboard 76-degree drop stop (rear tab on tub, full-height bored ear on frame)\nstop_x_ctr     = 70.0;               // Outboard of 64.05mm knuckle, inboard of 74.0mm fillet\nstop_w         = 6.0;\n\n// Symmetric X coordinates for magnet pairs\nmag_xs = (magnet_pairs == 3) ? [-56, 0, 56] : [-52, 52];\n\n// ----------------------------------------------------------------------------\n// Helper Modules (Shared with tolerance_test_coupon.scad)\n// ----------------------------------------------------------------------------\nmodule rrect2d(w, h, r) {\n    offset(r = r) offset(delta = -r)\n        square([w, h], center = true);\n}\n\n// 45-degree teardrop bore: 2D tip points +Y_local, bore axis along Z_local.\n// Rotate with:\n//   rotate([0, 90, 0]) rotate([0, 0, 90])               -> bore along X, tip +Z\n//   rotate([0, 0, 90]) rotate([0, 90, 0]) rotate([0, 0, 90]) -> bore along Y, tip +Z\nmodule teardrop_bore(d, h) {\n    r = d / 2;\n    linear_extrude(height = h, center = true)\n        union() {\n            circle(r = r);\n            polygon([\n                [-r * 0.707, r * 0.707],\n                [ r * 0.707, r * 0.707],\n                [0, r * 1.414]\n            ]);\n        }\n}\n\n// Male dovetail rail cross-section extruded along rail_len (self-supporting 45-deg flare)\nmodule male_dovetail_rail(rail_len) {\n    linear_extrude(height = rail_len)\n        polygon([\n            [-dt_narrow / 2, 0],\n            [ dt_narrow / 2, 0],\n            [ dt_wide   / 2, dt_h + 0.05],\n            [-dt_wide   / 2, dt_h + 0.05]\n        ]);\n}\n\n// ----------------------------------------------------------------------------\n// 1. DROP-DOWN SUNGLASSES TUB (Printed upright: bottom Z=0, open rim Z=box_h)\n//    Captive magnet cavities (mag_embed=true): Z = [40.40 .. 43.60mm], sealed\n//    by Layers 219-220 (0.40mm top skin). Pause at Layer 219 in Bambu Studio.\n// ----------------------------------------------------------------------------\nmodule sunglasses_tub() {\n    cy       = hinge_offset + box_w / 2;\n    total_hl = knuckle_n * knuckle_l + (knuckle_n - 1) * hinge_gap; // 128.10mm\n    start_x  = -total_hl / 2;\n    hz       = box_h + hinge_r; // 47.5mm coaxial hinge center Z\n\n    difference() {\n        union() {\n            // Main outer box body\n            translate([0, cy, 0])\n                linear_extrude(height = box_h)\n                    rrect2d(box_len, box_w, corner_r);\n\n            // Front outward magnet rail + finger pull ledge (45-deg self-supporting taper underneath)\n            hull() {\n                translate([0, hinge_offset + box_w + mag_boss_ext/2 - 1.0, box_h - 5.5])\n                    linear_extrude(height = 5.5)\n                        rrect2d(box_len - 16, mag_boss_ext + 2.0, 4.0);\n                translate([0, hinge_offset + box_w - 1.0, box_h - 5.5 - mag_boss_ext])\n                    linear_extrude(height = 1.0)\n                        rrect2d(box_len - 20, 2.0, 1.0);\n            }\n\n            // Rear interleaved hinge knuckles (even indices: 0, 2, 4, 6)\n            for (i = [0 : knuckle_n - 1]) {\n                if (i % 2 == 0) {\n                    xc = start_x + i * (knuckle_l + hinge_gap) + knuckle_l / 2;\n                    translate([xc, 0, hz])\n                        rotate([0, 90, 0])\n                            cylinder(r = hinge_r, h = knuckle_l, center = true);\n                    // 45-degree self-supporting bracket tapering down rear wall (zero supports)\n                    hull() {\n                        translate([xc, 0, hz])\n                            rotate([0, 90, 0])\n                                cylinder(r = hinge_r - 0.1, h = knuckle_l, center = true);\n                        translate([xc, hinge_offset + 0.6, box_h - 0.5])\n                            cube([knuckle_l, 1.2, 1.0], center = true);\n                        translate([xc, hinge_offset + 0.6, box_h - hinge_offset - 5.0])\n                            cube([knuckle_l, 1.2, 1.0], center = true);\n                    }\n                }\n            }\n\n            // Outboard drop-stop tabs embedded 0.1mm into rear wall (45-deg underside, no supports)\n            for (sx = [-1, 1])\n                translate([sx * stop_x_ctr - stop_w/2, 0, hz])\n                    rotate([90, 0, 90])\n                        linear_extrude(height = stop_w)\n                            polygon([\n                                [2.0,                -6.0],\n                                [hinge_offset + 0.1, -6.0],\n                                [hinge_offset + 0.1, -6.0 - (hinge_offset - 1.9)]\n                            ]);\n        }\n\n        // Hollow sunglasses cavity\n        translate([0, cy, wall])\n            linear_extrude(height = box_h + 4)\n                rrect2d(box_len - 2 * wall, box_w - 2 * wall, corner_r - wall);\n\n        // Front thumb-scoop notch (h = wall + 2 -> Y_max = 61.6mm, clears center magnet wall at 61.925mm)\n        translate([0, hinge_offset + box_w - wall/2, box_h + 2])\n            rotate([90, 0, 0])\n                cylinder(r = 14, h = wall + 2, center = true);\n\n        // Keep top rim flat above box_h everywhere except hinge barrels (Y > hinge_r + 0.5)\n        translate([-box_len/2 - 2, hinge_r + 0.5, box_h])\n            cube([box_len + 4, box_w + mag_boss_ext + 10, hinge_r * 2 + 4]);\n\n        // Hinge pin bore through tub knuckles (bore along X, teardrop tip pointing strictly +Z)\n        translate([0, 0, hz])\n            rotate([0, 90, 0]) rotate([0, 0, 90])\n                teardrop_bore(pin_d, total_hl + 6);\n\n        // Personalised debossed Name + optional Tagline (recessed inward, zero supports)\n        has_name = (cover_text != \"\");\n        has_tag  = (cover_tagline != \"\");\n        if ((has_name || has_tag) && (cover_text_face == \"bottom\" || cover_text_face == \"both\")) {\n            // Mirrored on build plate (Z=0) so it reads left-to-right & upright from driver's seat when closed;\n            // higher local Y sits higher in the driver's upward view, so Name is placed at +offset, Tagline at -offset.\n            y_name_off = (has_name && has_tag) ?  (cover_line_gap + cover_tagline_size) / 2 : 0;\n            y_tag_off  = (has_name && has_tag) ? -(cover_line_gap + cover_text_size)    / 2 : 0;\n            if (has_name) {\n                translate([0, cy + y_name_off, -0.05])\n                    mirror([1, 0, 0])\n                        linear_extrude(height = cover_text_depth + 0.05)\n                            text(cover_text, size = cover_text_size, font = cover_text_font,\n                                 halign = \"center\", valign = \"center\", spacing = 1.08);\n            }\n            if (has_tag) {\n                translate([0, cy + y_tag_off, -0.05])\n                    mirror([1, 0, 0])\n                        linear_extrude(height = cover_text_depth + 0.05)\n                            text(cover_tagline, size = cover_tagline_size, font = cover_tagline_font,\n                                 halign = \"center\", valign = \"center\", spacing = 1.12);\n            }\n        }\n        if ((has_name || has_tag) && (cover_text_face == \"front\" || cover_text_face == \"both\")) {\n            // Driver-facing vertical wall below the magnet-ledge taper (Z = 0..29.7mm)\n            front_flat_h = box_h - 5.5 - mag_boss_ext;\n            front_n_sz   = min(cover_text_size, (has_name && has_tag) ? 10.5 : 12.0);\n            front_t_sz   = min(cover_tagline_size, 6.0);\n            front_gap    = min(cover_line_gap, 3.0);\n            z_name_off   = (has_name && has_tag) ?  (front_gap + front_t_sz) / 2 : 0;\n            z_tag_off    = (has_name && has_tag) ? -(front_gap + front_n_sz) / 2 : 0;\n            if (has_name) {\n                translate([0, hinge_offset + box_w - cover_text_depth, front_flat_h / 2 + z_name_off])\n                    rotate([90, 0, 180])\n                        linear_extrude(height = cover_text_depth + 0.05)\n                            text(cover_text, size = front_n_sz, font = cover_text_font,\n                                 halign = \"center\", valign = \"center\", spacing = 1.08);\n            }\n            if (has_tag) {\n                translate([0, hinge_offset + box_w - cover_text_depth, front_flat_h / 2 + z_tag_off])\n                    rotate([90, 0, 180])\n                        linear_extrude(height = cover_text_depth + 0.05)\n                            text(cover_tagline, size = front_t_sz, font = cover_tagline_font,\n                                 halign = \"center\", valign = \"center\", spacing = 1.12);\n            }\n        }\n\n        // Symmetric 5x3mm Magnet Cavities on Top Rim\n        for (mx = mag_xs) {\n            if (mag_embed) {\n                // Fully enclosed captive cavity: Z = [40.40 .. 43.60mm], sealed by 0.40mm top skin\n                // Pause at Layer 219 (0.20mm layers), drop magnet with marked pole UP, resume to seal!\n                translate([mx, mag_y, box_h - mag_skin - mag_cav_h])\n                    cylinder(d = mag_cav_d, h = mag_cav_h);\n            } else {\n                // Legacy open glue-in pocket + 1.6mm bottom knockout hole\n                translate([mx, mag_y, box_h - mag_cav_h])\n                    cylinder(d = mag_cav_d, h = mag_cav_h + 0.5);\n                translate([mx, mag_y, box_h - 14])\n                    cylinder(d = 1.6, h = 14);\n            }\n        }\n    }\n}\n\n// ----------------------------------------------------------------------------\n// 2. SKELETAL VISOR FRAME (Printed flat: tub-mating face Z=0, visor side Z=frame_h)\n//    Captive magnet cavities (mag_embed=true): Z = [0.40 .. 3.60mm], sitting on\n//    0.40mm bed skin (Layers 1-2) and bridged at Layer 19 (Z = 3.60mm).\n// ----------------------------------------------------------------------------\nmodule skeletal_frame() {\n    cy       = hinge_offset + box_w / 2;\n    total_hl = knuckle_n * knuckle_l + (knuckle_n - 1) * hinge_gap; // 128.10mm\n    start_x  = -total_hl / 2;\n    hz       = hinge_r; // 3.5mm coaxial hinge center Z\n    dt_y_ctr = clip_y_start + clip_depth / 2; // Exact Y matching clip female dovetail\n\n    difference() {\n        union() {\n            // Outer skeletal perimeter + front magnet bar\n            difference() {\n                union() {\n                    translate([0, cy, 0])\n                        linear_extrude(height = frame_h)\n                            rrect2d(box_len, box_w, corner_r);\n                    translate([0, hinge_offset + box_w + mag_boss_ext/2 - 1.0, 0])\n                        linear_extrude(height = frame_h)\n                            rrect2d(box_len - 16, mag_boss_ext + 2.0, 4.0);\n                }\n                // Open visor window (sun visor itself directly seals/covers the tub)\n                translate([0, cy, -1])\n                    linear_extrude(height = frame_h + 2)\n                        rrect2d(box_len - 2 * 7.5, box_w - 2 * 6.5, max(2.0, corner_r - 5.0));\n            }\n\n            // Twin transverse clip-mounting crossbars + X-aligned Male Dovetail Rails\n            for (sx = [-1, 1]) {\n                translate([sx * clip_x_offset, cy, frame_h / 2])\n                    cube([clip_width + 2.0, box_w - 2.0, frame_h], center = true);\n\n                translate([sx * clip_x_offset - clip_width/2, dt_y_ctr, frame_h - 0.05])\n                    rotate([90, 0, 90])\n                        male_dovetail_rail(clip_width);\n\n                // Full-height inner positive stop wall (Z=0..frame_h+dt_h, prints flat on bed)\n                stop_x = sx * (clip_x_offset - clip_width/2 - 1.1);\n                translate([stop_x, dt_y_ctr, (frame_h + dt_h) / 2])\n                    cube([2.0, dt_wide, frame_h + dt_h], center = true);\n            }\n\n            // Rear interleaved hinge knuckles (odd indices: 1, 3, 5)\n            for (i = [0 : knuckle_n - 1]) {\n                if (i % 2 == 1) {\n                    xc = start_x + i * (knuckle_l + hinge_gap) + knuckle_l / 2;\n                    translate([xc, 0, hz])\n                        rotate([0, 90, 0])\n                            cylinder(r = hinge_r, h = knuckle_l, center = true);\n                    translate([xc, hinge_offset / 2, frame_h / 2])\n                        cube([knuckle_l, hinge_offset + 2.0, frame_h], center = true);\n                }\n            }\n\n            // Outboard drop-stop & pin-support ears at full frame height (Z=0..frame_h)\n            for (sx = [-1, 1])\n                translate([sx * stop_x_ctr - stop_w/2, -7.0, 0])\n                    cube([stop_w, 7.0 + hinge_offset + 1.0, frame_h]);\n        }\n\n        // Hinge pin bore through BOTH ears and frame knuckles (bore along X, tip +Z)\n        translate([0, 0, hz])\n            rotate([0, 90, 0]) rotate([0, 0, 90])\n                teardrop_bore(pin_d, 2 * stop_x_ctr + stop_w + 4);\n\n        // Clearance cutout for tub's even knuckles so frame sits cleanly coaxial\n        for (i = [0 : knuckle_n - 1]) {\n            if (i % 2 == 0) {\n                xc = start_x + i * (knuckle_l + hinge_gap) + knuckle_l / 2;\n                translate([xc, 0, hz])\n                    rotate([0, 90, 0])\n                        cylinder(r = hinge_r + 0.5, h = knuckle_l + 2 * hinge_gap, center = true);\n            }\n        }\n\n        // Symmetric 5x3mm Magnet Cavities on Tub-Mating Face\n        for (mx = mag_xs) {\n            if (mag_embed) {\n                // Fully enclosed captive cavity: Z = [0.40 .. 3.60mm], sitting on 0.40mm bed skin\n                // Pause at Layer 19 (0.20mm layers), drop magnet with marked pole UP, resume to seal!\n                translate([mx, mag_y, mag_skin])\n                    cylinder(d = mag_cav_d, h = mag_cav_h);\n            } else {\n                // Legacy open glue-in pocket + 1.6mm top knockout hole\n                translate([mx, mag_y, -0.1])\n                    cylinder(d = mag_cav_d, h = mag_cav_h + 0.1);\n                translate([mx, mag_y, -0.5])\n                    cylinder(d = 1.6, h = frame_h + 2);\n            }\n        }\n    }\n}\n\n// ----------------------------------------------------------------------------\n// 3. PRINTED SNAP HINGE PIN (Printed separately via export_mode = \"pin_only\")\n// ----------------------------------------------------------------------------\nmodule hinge_pin() {\n    L = 2 * stop_x_ctr + stop_w + 0.3; // 146.3mm clear span across both ears (+0.3mm play)\n    translate([0, 0, 1.2])\n        difference() {\n            union() {\n                translate([-2, 0, 0]) rotate([0, 90, 0])\n                    cylinder(d = 6, h = 2);                          // head (X=-2..0)\n                translate([-0.02, 0, 0]) rotate([0, 90, 0])\n                    cylinder(d = 3.0, h = L + 0.04);                 // shaft (0.02mm buried overlap)\n                translate([L, 0, 0]) rotate([0, 90, 0])\n                    cylinder(d1 = 4.2, d2 = 2.6, h = 3);             // snap tip (X=L..L+3)\n            }\n            translate([L - 8, -0.5, -5]) cube([12, 1.0, 10]);        // flex slot\n            translate([-10, -10, -11.2]) cube([L + 30, 20, 10]);     // flat print base at Z=0\n        }\n}\n\n// ----------------------------------------------------------------------------\n// 4. 3-STAGE LOCKING VISOR CLIP (Printed on side: Z = 0..clip_width)\n// ----------------------------------------------------------------------------\nmodule visor_clip_2d() {\n    jaw_gap = visor_thick + 0.8;\n    ceil_y  = base_t + jaw_gap;\n    x0      = -roof0 / taper;\n\n    difference() {\n        union() {\n            square([clip_depth, base_t]);\n            square([5.0, ceil_y + upper_t]);\n            translate([0, ceil_y])\n                square([clip_depth, upper_t]);\n            for (tx = [12 : 6 : clip_depth - 8]) {\n                polygon([\n                    [tx,       base_t - 0.1],\n                    [tx + 3.6, base_t - 0.1],\n                    [tx + 0.8, base_t + tooth_depth]\n                ]);\n            }\n        }\n\n        translate([clip_depth / 2, 0])\n            polygon([\n                [-(dt_narrow/2 + dt_clear), -0.1],\n                [ (dt_narrow/2 + dt_clear), -0.1],\n                [ (dt_wide/2   + dt_clear), dt_h + dt_clear],\n                [-(dt_wide/2   + dt_clear), dt_h + dt_clear]\n            ]);\n\n        polygon([\n            [x0,             ceil_y - 0.1],\n            [clip_depth + 1, ceil_y - 0.1],\n            [clip_depth + 1, ceil_y + roof0 + taper * (clip_depth + 1)],\n            [x0,             ceil_y]\n        ]);\n    }\n}\n\nmodule visor_clip() {\n    ceil_y = base_t + visor_thick + 0.8;\n    x0     = -roof0 / taper;\n    union() {\n        linear_extrude(height = clip_width)\n            visor_clip_2d();\n        translate([x0 - 0.2, ceil_y, 0])\n            cube([clip_depth - x0 + 0.2, upper_t, 1.2]);\n    }\n}\n\n// ----------------------------------------------------------------------------\n// 5. SLIDING SERRATED LOCKING WEDGE (Printed on side: Z = 0..clip_width - 1.6)\n// ----------------------------------------------------------------------------\nmodule locking_wedge() {\n    w_len = clip_depth - wedge_in; // 30.0mm active wedge length\n\n    linear_extrude(height = clip_width - 1.6) {\n        union() {\n            polygon([\n                [0,     0],\n                [w_len, 0],\n                [w_len, wedge_h0 + taper * w_len],\n                [0,     wedge_h0]\n            ]);\n            translate([w_len, 1.5])\n                square([4.0, 6.5]);\n            translate([w_len - 0.2, 1.5])\n                square([0.4, 3.0]);\n            for (tx = [2 : 5 : w_len - 5]) {\n                polygon([\n                    [tx,       0.1],\n                    [tx + 3.2, 0.1],\n                    [tx + 2.5, -tooth_depth]\n                ]);\n            }\n        }\n    }\n}\n\n// ----------------------------------------------------------------------------\n// 6. MAGNET POLARITY VISUALIZATION (Assembly Mode Only)\n// ----------------------------------------------------------------------------\nmodule tub_magnet_preview() {\n    if (show_magnets) {\n        z_pos = mag_embed ? (box_h - mag_skin - mag_h) : (box_h - mag_h);\n        for (mx = mag_xs) {\n            color(\"crimson\") // Red = Tub magnet (Marked pole UP -> attracts Frame South-down)\n                translate([mx, mag_y, z_pos])\n                    cylinder(d = mag_d, h = mag_h);\n        }\n    }\n}\n\nmodule frame_magnet_preview() {\n    if (show_magnets) {\n        z_pos = mag_embed ? mag_skin : 0.02;\n        for (mx = mag_xs) {\n            color(\"dodgerblue\") // Blue = Frame magnet (Marked pole UP -> South faces DOWN toward Tub)\n                translate([mx, mag_y, z_pos])\n                    cylinder(d = mag_d, h = mag_h);\n        }\n    }\n}\n\n// ----------------------------------------------------------------------------\n// 7. LAYOUT & EXPORT ROUTER (Verified for Bambu Lab A1 Mini 180x180mm Bed)\n// ----------------------------------------------------------------------------\nmodule a1_mini_bed_outline() {\n    %translate([0, 0, -0.5])\n        difference() {\n            cube([180, 180, 0.4], center = true);\n            cube([176, 176, 1.0], center = true);\n        }\n}\n\nif (export_mode == \"plate_all\") {\n    a1_mini_bed_outline();\n    translate([0, -80, 0])\n        sunglasses_tub();\n    translate([0, 2, 0])\n        skeletal_frame();\n    if (visor_thick <= 5.0) {\n        translate([-clip_depth/2, 15.0, 0])\n            visor_clip();\n        translate([-clip_depth/2, 15.0 + visor_thick + 16.5, 0])\n            visor_clip();\n    } else {\n        echo(\"NOTE: visor_thick > 5.0mm \u2014 export 'plate_body' and 'plate_clips' separately on A1 Mini.\");\n    }\n    translate([-52, 76.5, 0])\n        locking_wedge();\n    translate([8, 76.5, 0])\n        locking_wedge();\n}\nelse if (export_mode == \"plate_body\") {\n    a1_mini_bed_outline();\n    translate([0, -80, 0]) sunglasses_tub();\n    translate([0,   2, 0]) skeletal_frame();\n}\nelse if (export_mode == \"plate_clips\") {\n    a1_mini_bed_outline();\n    translate([-clip_depth/2, -38, 0]) visor_clip();\n    translate([-clip_depth/2,   4, 0]) visor_clip();\n    translate([-52, 46, 0]) locking_wedge();\n    translate([  8, 46, 0]) locking_wedge();\n}\nelse if (export_mode == \"pin_only\")   { translate([-73, 0, 0]) hinge_pin(); }\nelse if (export_mode == \"tub_only\")   { sunglasses_tub(); }\nelse if (export_mode == \"frame_only\") { skeletal_frame(); }\nelse if (export_mode == \"clip_only\")  { visor_clip(); }\nelse if (export_mode == \"wedge_only\") { locking_wedge(); }\nelse if (export_mode == \"assembly\") {\n    for (sx = [-1, 1]) {\n        color(\"#484f58\")\n            translate([sx * clip_x_offset - clip_width/2, clip_y_start, frame_h])\n                rotate([90, 0, 90])\n                    visor_clip();\n        slide_y = wedge_in + (100 - wedge_lock_pct) * 0.25;\n        wz      = roof0 + taper * slide_y - wedge_h0 - wedge_clear;\n        color(\"#d97706\")\n            translate([sx * clip_x_offset - clip_width/2 + 1.4, clip_y_start + slide_y, frame_h + base_t + visor_thick + 0.8 + wz])\n                rotate([90, 0, 90])\n                    locking_wedge();\n    }\n\n    yc = clip_y_start + clip_depth / 2;\n    translate([0, yc, 0]) rotate([0, 0, 180]) translate([0, -yc, 0]) {\n        color(\"#30363d\") skeletal_frame();\n        frame_magnet_preview();\n\n        translate([0, 0, hinge_r])\n            rotate([-open_angle, 0, 0])\n                translate([0, 0, -(box_h + hinge_r)]) {\n                    color(\"#1f2428\") sunglasses_tub();\n                    tub_magnet_preview();\n                }\n\n        color(\"#94a3b8\")\n            translate([-73.15, 0, hinge_r - 1.2])\n                hinge_pin();\n    }\n\n    %translate([0, clip_y_start + 60, frame_h + base_t + visor_thick/2])\n        cube([220, 110, visor_thick], center = true);\n}\n";
+
+// Exact v1.3.3 geometric constants (mm)
+const C = {
+  boxLen: 164.0,
+  boxW: 56.0,
+  boxH: 44.0,
+  wall: 2.4,
+  cornerR: 8.0,
+  frameH: 7.0,
+  hingeR: 3.5,
+  hingeOff: 4.6,
+  magExt: 8.8,
+  magSkin: 0.40,
+  magD: 5.0,
+  magH: 3.0,
+  knuckleN: 7,
+  knuckleL: 18.0,
+  hingeGap: 0.35,
+  stopX: 70.0,
+  stopW: 6.0,
+  clipW: 24.0,
+  clipD: 50.0,
+  clipX: 52.0,
+  baseT: 6.0,
+  upperT: 6.5,
+  taper: 0.10,
+  wedgeH0: 2.0,
+  wedgeIn: 20.0,
+  biteMax: 1.5,
+  wedgeClr: 0.22,
+  dtNarrow: 10.0,
+  dtH: 3.0
+};
+C.cy = C.hingeOff + C.boxW / 2;
+C.magY = C.hingeOff + C.boxW + C.magExt / 2;
+C.clipYStart = C.hingeOff + 3.0;
+C.yc = C.clipYStart + C.clipD / 2;
+C.totalHL = C.knuckleN * C.knuckleL + (C.knuckleN - 1) * C.hingeGap;
+C.pinL = 2 * C.stopX + C.stopW + 0.3;
+C.roof0 = C.wedgeH0 + C.wedgeClr - C.biteMax - C.taper * C.wedgeIn;
+
+const state = {
+  mode: 'driver',
+  bedPlate: 1,
+  name: 'TUMESH',
+  tagline: 'DRIVE SAFE',
+  face: 'bottom',
+  nameSize: 13.0,
+  tagSize: 6.5,
+  lineGap: 4.0,
+  safeZone: false,
+  openAngle: 0,
+  wedgePct: 75,
+  pinPct: 100,
+  visorThick: 4.0,
+  magPairs: 3
+};
+
+// Renderer & Scene (Z-up OpenSCAD coordinate system)
+const canvas = document.getElementById('viewport');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, 1, 1, 2000);
+camera.up.set(0, 0, 1);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+
+// Studio Lights
+scene.add(new THREE.AmbientLight(0xdbeafe, 0.65));
+const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+keyLight.position.set(140, -180, 220);
+keyLight.castShadow = true;
+scene.add(keyLight);
+
+const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.85);
+fillLight.position.set(-160, 140, -180);
+scene.add(fillLight);
+
+const rimLight = new THREE.DirectionalLight(0xfef3c7, 0.55);
+rimLight.position.set(0, 200, 90);
+scene.add(rimLight);
+
+const rootGroup = new THREE.Group();
+scene.add(rootGroup);
+
+function makeMaterials(xray) {
+  const op = xray ? 0.24 : 1.0;
+  return {
+    tub: new THREE.MeshStandardMaterial({ color: 0x1e242b, roughness: 0.58, metalness: 0.06, transparent: xray, opacity: op, depthWrite: !xray }),
+    frame: new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.52, metalness: 0.08, transparent: xray, opacity: op, depthWrite: !xray }),
+    clip: new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.5, metalness: 0.08, transparent: xray, opacity: xray ? 0.35 : 1.0 }),
+    wedge: new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.42, metalness: 0.08 }),
+    pin: new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.35, metalness: 0.25 }),
+    magFrame: new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.25, metalness: 0.65, emissive: xray ? 0x1d4ed8 : 0x000000, emissiveIntensity: 0.35 }),
+    magTub: new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.25, metalness: 0.65, emissive: xray ? 0xb91c1c : 0x000000, emissiveIntensity: 0.35 }),
+    skin: new THREE.MeshStandardMaterial({ color: 0x22d3ee, roughness: 0.2, transparent: true, opacity: 0.55 }),
+    visor: new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.8, transparent: true, opacity: 0.16, depthWrite: false }),
+    dotUp: new THREE.MeshBasicMaterial({ color: 0x34d399 })
+  };
+}
+
+function roundedRectShape(w, h, r) {
+  const s = new THREE.Shape();
+  const x = -w / 2, y = -h / 2;
+  const rr = Math.min(r, w / 2, h / 2);
+  s.moveTo(x + rr, y);
+  s.lineTo(x + w - rr, y);
+  s.quadraticCurveTo(x + w, y, x + w, y + rr);
+  s.lineTo(x + w, y + h - rr);
+  s.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+  s.lineTo(x + rr, y + h);
+  s.quadraticCurveTo(x, y + h, x, y + h - rr);
+  s.lineTo(x, y + rr);
+  s.quadraticCurveTo(x, y, x + rr, y);
+  return s;
+}
+
+function roundedRectPath(w, h, r) {
+  const p = new THREE.Path();
+  const x = -w / 2, y = -h / 2;
+  const rr = Math.min(r, w / 2, h / 2);
+  p.moveTo(x + rr, y);
+  p.lineTo(x + w - rr, y);
+  p.quadraticCurveTo(x + w, y, x + w, y + rr);
+  p.lineTo(x + w, y + h - rr);
+  p.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+  p.lineTo(x + rr, y + h);
+  p.quadraticCurveTo(x, y + h, x, y + h - rr);
+  p.lineTo(x, y + rr);
+  p.quadraticCurveTo(x, y, x + rr, y);
+  return p;
+}
+
+function makeTextOverlay(widthMm, heightMm, isFront) {
+  const hasName = state.name.trim().length > 0;
+  const hasTag = state.tagline.trim().length > 0;
+  if (!hasName && !hasTag) return null;
+
+  const pxPerMm = 12;
+  const cw = Math.round(widthMm * pxPerMm);
+  const ch = Math.round(heightMm * pxPerMm);
+  const c = document.createElement('canvas');
+  c.width = cw; c.height = ch;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, cw, ch);
+
+  const nSz = isFront ? Math.min(state.nameSize, (hasName && hasTag) ? 10.5 : 12.0) : state.nameSize;
+  const tSz = isFront ? Math.min(state.tagSize, 6.0) : state.tagSize;
+  const gap = isFront ? Math.min(state.lineGap, 3.0) : state.lineGap;
+
+  const yNameOff = (hasName && hasTag) ? -(gap + tSz) / 2 : 0;
+  const yTagOff  = (hasName && hasTag) ?  (gap + nSz) / 2 : 0;
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  const drawDebossed = (txt, szMm, yOffMm) => {
+    const px = szMm * pxPerMm * 1.15;
+    ctx.font = `800 ${px}px "Liberation Sans", "DejaVu Sans", Arial, sans-serif`;
+    const cx = cw / 2;
+    const cy = ch / 2 + yOffMm * pxPerMm;
+    ctx.fillStyle = 'rgba(226, 232, 240, 0.22)';
+    ctx.fillText(txt, cx + 1.5, cy + 2.5);
+    ctx.fillStyle = '#070b12';
+    ctx.fillText(txt, cx, cy);
+    ctx.lineWidth = Math.max(1.5, px * 0.025);
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+    ctx.strokeText(txt, cx, cy);
+  };
+
+  if (hasName) drawDebossed(state.name.trim(), nSz, yNameOff);
+  if (hasTag)  drawDebossed(state.tagline.trim(), tSz, yTagOff);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.anisotropy = 8;
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, polygonOffset: true, polygonOffsetFactor: -2 });
+  return new THREE.Mesh(new THREE.PlaneGeometry(widthMm, heightMm), mat);
+}
+
+function makeSpriteLabel(text, bg = '#0f172a', border = '#38bdf8', color = '#e0f2fe') {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 96;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = bg;
+  ctx.strokeStyle = border;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.roundRect(8, 12, 496, 72, 14);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.font = '700 30px -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 256, 48);
+  const tex = new THREE.CanvasTexture(c);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
+  sp.scale.set(54, 10.2, 1);
+  return sp;
+}
+
+function magXs() {
+  return state.magPairs === 3 ? [-56, 0, 56] : [-52, 52];
+}
+
+function buildTub(mats, showXray) {
+  const g = new THREE.Group();
+  const floorGeo = new THREE.ExtrudeGeometry(roundedRectShape(C.boxLen, C.boxW, C.cornerR), { depth: C.wall, bevelEnabled: false });
+  const floor = new THREE.Mesh(floorGeo, mats.tub);
+  floor.position.set(0, C.cy, 0);
+  g.add(floor);
+
+  const wallShape = roundedRectShape(C.boxLen, C.boxW, C.cornerR);
+  wallShape.holes.push(roundedRectPath(C.boxLen - 2 * C.wall, C.boxW - 2 * C.wall, C.cornerR - C.wall));
+  const wallGeo = new THREE.ExtrudeGeometry(wallShape, { depth: C.boxH - C.wall, bevelEnabled: false });
+  const walls = new THREE.Mesh(wallGeo, mats.tub);
+  walls.position.set(0, C.cy, C.wall);
+  g.add(walls);
+
+  const ledgeGeo = new THREE.ExtrudeGeometry(roundedRectShape(C.boxLen - 16, C.magExt + 2, 4), { depth: 5.5, bevelEnabled: false });
+  const ledge = new THREE.Mesh(ledgeGeo, mats.tub);
+  ledge.position.set(0, C.hingeOff + C.boxW + C.magExt / 2 - 1, C.boxH - 5.5);
+  g.add(ledge);
+
+  const taperShape = new THREE.Shape();
+  taperShape.moveTo(0, 0);
+  taperShape.lineTo(C.magExt, 0);
+  taperShape.lineTo(0, -C.magExt);
+  taperShape.closePath();
+  const taperGeo = new THREE.ExtrudeGeometry(taperShape, { depth: C.boxLen - 24, bevelEnabled: false });
+  const taperMesh = new THREE.Mesh(taperGeo, mats.tub);
+  taperMesh.rotation.set(Math.PI / 2, 0, Math.PI / 2);
+  taperMesh.position.set(-(C.boxLen - 24) / 2, C.hingeOff + C.boxW, C.boxH - 5.5);
+  g.add(taperMesh);
+
+  const startX = -C.totalHL / 2;
+  const hz = C.boxH + C.hingeR;
+  for (let i = 0; i < C.knuckleN; i += 2) {
+    const xc = startX + i * (C.knuckleL + C.hingeGap) + C.knuckleL / 2;
+    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(C.hingeR, C.hingeR, C.knuckleL, 24), mats.tub);
+    cyl.rotation.z = Math.PI / 2;
+    cyl.position.set(xc, 0, hz);
+    g.add(cyl);
+    const web = new THREE.Mesh(new THREE.BoxGeometry(C.knuckleL, C.hingeOff + 0.6, 8), mats.tub);
+    web.position.set(xc, C.hingeOff / 2, C.boxH - 4);
+    g.add(web);
+  }
+
+  for (const sx of [-1, 1]) {
+    const tabShape = new THREE.Shape();
+    tabShape.moveTo(2.0, -6.0);
+    tabShape.lineTo(C.hingeOff + 0.1, -6.0);
+    tabShape.lineTo(C.hingeOff + 0.1, -6.0 - (C.hingeOff - 1.9));
+    tabShape.closePath();
+    const tabGeo = new THREE.ExtrudeGeometry(tabShape, { depth: C.stopW, bevelEnabled: false });
+    const tab = new THREE.Mesh(tabGeo, mats.tub);
+    tab.rotation.set(Math.PI / 2, 0, Math.PI / 2);
+    tab.position.set(sx * C.stopX - C.stopW / 2, 0, hz);
+    g.add(tab);
+  }
+
+  if (state.face === 'bottom' || state.face === 'both') {
+    const bottomText = makeTextOverlay(148, 40, false);
+    if (bottomText) {
+      bottomText.rotation.y = Math.PI;
+      bottomText.position.set(0, C.cy, -0.08);
+      g.add(bottomText);
+    }
+  }
+  if (state.face === 'front' || state.face === 'both') {
+    const frontFlatH = C.boxH - 5.5 - C.magExt;
+    const frontText = makeTextOverlay(148, frontFlatH, true);
+    if (frontText) {
+      frontText.rotation.set(Math.PI / 2, Math.PI, 0);
+      frontText.position.set(0, C.hingeOff + C.boxW + 0.08, frontFlatH / 2);
+      g.add(frontText);
+    }
+  }
+
+  if (state.safeZone) {
+    const szFrame = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.PlaneGeometry(148, 40)),
+      new THREE.LineBasicMaterial({ color: 0x38bdf8 })
+    );
+    szFrame.position.set(0, C.cy, -0.15);
+    g.add(szFrame);
+  }
+
+  if (showXray) {
+    for (const mx of magXs()) {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(C.magD / 2, C.magD / 2, C.magH, 24), mats.magTub);
+      m.rotation.x = Math.PI / 2;
+      m.position.set(mx, C.magY, C.boxH - C.magSkin - C.magH / 2);
+      g.add(m);
+      const dot = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.25, 16), mats.dotUp);
+      dot.rotation.x = Math.PI / 2;
+      dot.position.set(mx, C.magY, C.boxH - C.magSkin + 0.05);
+      g.add(dot);
+      const skin = new THREE.Mesh(new THREE.CylinderGeometry(2.65, 2.65, C.magSkin, 24), mats.skin);
+      skin.rotation.x = Math.PI / 2;
+      skin.position.set(mx, C.magY, C.boxH - C.magSkin / 2);
+      g.add(skin);
+    }
+  }
+  return g;
+}
+
+function buildFrame(mats, showXray) {
+  const g = new THREE.Group();
+  const fShape = roundedRectShape(C.boxLen, C.boxW, C.cornerR);
+  fShape.holes.push(roundedRectPath(C.boxLen - 15, C.boxW - 13, 3));
+  const fGeo = new THREE.ExtrudeGeometry(fShape, { depth: C.frameH, bevelEnabled: false });
+  const body = new THREE.Mesh(fGeo, mats.frame);
+  body.position.set(0, C.cy, 0);
+  g.add(body);
+
+  const mBarGeo = new THREE.ExtrudeGeometry(roundedRectShape(C.boxLen - 16, C.magExt + 2, 4), { depth: C.frameH, bevelEnabled: false });
+  const mBar = new THREE.Mesh(mBarGeo, mats.frame);
+  mBar.position.set(0, C.hingeOff + C.boxW + C.magExt / 2 - 1, 0);
+  g.add(mBar);
+
+  const dtWide = C.dtNarrow + 2 * C.dtH;
+  for (const sx of [-1, 1]) {
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(C.clipW + 2, C.boxW - 2, C.frameH), mats.frame);
+    pad.position.set(sx * C.clipX, C.cy, C.frameH / 2);
+    g.add(pad);
+
+    const dtShape = new THREE.Shape();
+    dtShape.moveTo(-C.dtNarrow / 2, 0);
+    dtShape.lineTo(C.dtNarrow / 2, 0);
+    dtShape.lineTo(dtWide / 2, C.dtH);
+    dtShape.lineTo(-dtWide / 2, C.dtH);
+    dtShape.closePath();
+    const dtGeo = new THREE.ExtrudeGeometry(dtShape, { depth: C.clipW, bevelEnabled: false });
+    const dt = new THREE.Mesh(dtGeo, mats.frame);
+    dt.rotation.set(Math.PI / 2, 0, Math.PI / 2);
+    dt.position.set(sx * C.clipX - C.clipW / 2, C.yc, C.frameH);
+    g.add(dt);
+
+    const stopX = sx * (C.clipX - C.clipW / 2 - 1.1);
+    const stopWall = new THREE.Mesh(new THREE.BoxGeometry(2.0, dtWide, C.frameH + C.dtH), mats.frame);
+    stopWall.position.set(stopX, C.yc, (C.frameH + C.dtH) / 2);
+    g.add(stopWall);
+  }
+
+  const startX = -C.totalHL / 2;
+  for (let i = 1; i < C.knuckleN; i += 2) {
+    const xc = startX + i * (C.knuckleL + C.hingeGap) + C.knuckleL / 2;
+    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(C.hingeR, C.hingeR, C.knuckleL, 24), mats.frame);
+    cyl.rotation.z = Math.PI / 2;
+    cyl.position.set(xc, 0, C.hingeR);
+    g.add(cyl);
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(C.knuckleL, C.hingeOff + 2, C.frameH), mats.frame);
+    bridge.position.set(xc, C.hingeOff / 2, C.frameH / 2);
+    g.add(bridge);
+  }
+
+  for (const sx of [-1, 1]) {
+    const ear = new THREE.Mesh(new THREE.BoxGeometry(C.stopW, 7.0 + C.hingeOff + 1.0, C.frameH), mats.frame);
+    ear.position.set(sx * C.stopX, (-7.0 + C.hingeOff + 1.0) / 2, C.frameH / 2);
+    g.add(ear);
+  }
+
+  if (showXray) {
+    for (const mx of magXs()) {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(C.magD / 2, C.magD / 2, C.magH, 24), mats.magFrame);
+      m.rotation.x = Math.PI / 2;
+      m.position.set(mx, C.magY, C.magSkin + C.magH / 2);
+      g.add(m);
+      const dot = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.25, 16), mats.dotUp);
+      dot.rotation.x = Math.PI / 2;
+      dot.position.set(mx, C.magY, C.magSkin + C.magH + 0.12);
+      g.add(dot);
+      const skin = new THREE.Mesh(new THREE.CylinderGeometry(2.65, 2.65, C.magSkin, 24), mats.skin);
+      skin.rotation.x = Math.PI / 2;
+      skin.position.set(mx, C.magY, C.magSkin / 2);
+      g.add(skin);
+    }
+  }
+  return g;
+}
+
+function buildPin(mats) {
+  const g = new THREE.Group();
+  const zc = 1.2;
+  const head = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.0, 2.0, 24), mats.pin);
+  head.rotation.z = Math.PI / 2;
+  head.position.set(-1.0, 0, zc);
+  g.add(head);
+
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, C.pinL, 20), mats.pin);
+  shaft.rotation.z = Math.PI / 2;
+  shaft.position.set(C.pinL / 2, 0, zc);
+  g.add(shaft);
+
+  const tip = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 2.1, 3.0, 20), mats.pin);
+  tip.rotation.z = -Math.PI / 2;
+  tip.position.set(C.pinL + 1.5, 0, zc);
+  g.add(tip);
+  return g;
+}
+
+function buildClip(mats) {
+  const jawGap = state.visorThick + 0.8;
+  const ceilY = C.baseT + jawGap;
+  const x0 = -C.roof0 / C.taper;
+  const s = new THREE.Shape();
+  s.moveTo(0, 0);
+  s.lineTo(C.clipD, 0);
+  s.lineTo(C.clipD, C.baseT);
+  s.lineTo(5, C.baseT);
+  s.lineTo(5, ceilY);
+  s.lineTo(x0, ceilY);
+  s.lineTo(C.clipD, ceilY + C.roof0 + C.taper * C.clipD);
+  s.lineTo(C.clipD, ceilY + C.upperT);
+  s.lineTo(0, ceilY + C.upperT);
+  s.closePath();
+
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: C.clipW, bevelEnabled: false }), mats.clip);
+  g.add(body);
+  const cheek = new THREE.Mesh(new THREE.BoxGeometry(C.clipD - x0, C.upperT, 1.2), mats.clip);
+  cheek.position.set((x0 + C.clipD) / 2, ceilY + C.upperT / 2, 0.6);
+  g.add(cheek);
+  return g;
+}
+
+function buildWedge(mats) {
+  const wLen = C.clipD - C.wedgeIn;
+  const s = new THREE.Shape();
+  s.moveTo(0, 0);
+  s.lineTo(wLen, 0);
+  s.lineTo(wLen, 1.5);
+  s.lineTo(wLen + 4, 1.5);
+  s.lineTo(wLen + 4, 8.0);
+  s.lineTo(wLen, 8.0);
+  s.lineTo(wLen, C.wedgeH0 + C.taper * wLen);
+  s.lineTo(0, C.wedgeH0);
+  s.closePath();
+  return new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: C.clipW - 1.6, bevelEnabled: false }), mats.wedge);
+}
+
+function clearRoot() {
+  while (rootGroup.children.length) {
+    rootGroup.remove(rootGroup.children[0]);
+  }
+}
+
+function rebuildScene() {
+  clearRoot();
+  const isXray = state.mode === 'xray';
+  const mats = makeMaterials(isXray);
+
+  if (state.mode === 'bed') {
+    const bed = new THREE.Mesh(new THREE.BoxGeometry(180, 180, 1.5), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 }));
+    bed.position.set(0, 0, -0.75);
+    rootGroup.add(bed);
+    const grid = new THREE.GridHelper(180, 18, 0x38bdf8, 0x334155);
+    grid.rotation.x = Math.PI / 2;
+    grid.position.z = 0.05;
+    rootGroup.add(grid);
+    const safeBorder = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.PlaneGeometry(176, 176)),
+      new THREE.LineBasicMaterial({ color: 0x10b981 })
+    );
+    safeBorder.position.z = 0.1;
+    rootGroup.add(safeBorder);
+
+    if (state.bedPlate === 1) {
+      const tub = buildTub(mats, false);
+      tub.position.set(0, -80, 0);
+      rootGroup.add(tub);
+
+      const frame = buildFrame(mats, false);
+      frame.position.set(0, 2, 0);
+      rootGroup.add(frame);
+
+      if (state.visorThick <= 5.0) {
+        const c1 = buildClip(mats);
+        c1.position.set(-C.clipD / 2, 15.0, 0);
+        rootGroup.add(c1);
+        const c2 = buildClip(mats);
+        c2.position.set(-C.clipD / 2, 15.0 + state.visorThick + 16.5, 0);
+        rootGroup.add(c2);
+      }
+
+      const w1 = buildWedge(mats); w1.position.set(-52, 76.5, 0); rootGroup.add(w1);
+      const w2 = buildWedge(mats); w2.position.set(8, 76.5, 0); rootGroup.add(w2);
+    } else {
+      const pin = buildPin(mats);
+      pin.position.set(-73, 0, 0);
+      rootGroup.add(pin);
+      const lbl = makeSpriteLabel('Plate 2: 151.3 mm Printed Snap Pin', '#0f172a', '#f59e0b', '#fef3c7');
+      lbl.position.set(0, 24, 16);
+      rootGroup.add(lbl);
+    }
+    return;
+  }
+
+  // Exact OpenSCAD rotate([90,0,90]) basis: local (x,y,z) -> world (z, x, y)
+  const clipRotMat = new THREE.Matrix4().set(
+    0, 0, 1, 0,
+    1, 0, 0, 0,
+    0, 1, 0, 0,
+    0, 0, 0, 1
+  );
+
+  for (const sx of [-1, 1]) {
+    const clip = buildClip(mats);
+    clip.setRotationFromMatrix(clipRotMat);
+    clip.position.set(sx * C.clipX - C.clipW / 2, C.clipYStart, C.frameH);
+    rootGroup.add(clip);
+
+    const slideY = C.wedgeIn + (100 - state.wedgePct) * 0.25;
+    const wz = C.roof0 + C.taper * slideY - C.wedgeH0 - C.wedgeClr;
+    const wedge = buildWedge(mats);
+    wedge.setRotationFromMatrix(clipRotMat);
+    wedge.position.set(sx * C.clipX - C.clipW / 2 + 1.4, C.clipYStart + slideY, C.frameH + C.baseT + state.visorThick + 0.8 + wz);
+    rootGroup.add(wedge);
+  }
+
+  const boxGroup = new THREE.Group();
+  boxGroup.position.set(0, C.yc, 0);
+  boxGroup.rotation.z = Math.PI;
+  const inner = new THREE.Group();
+  inner.position.set(0, -C.yc, 0);
+  boxGroup.add(inner);
+
+  inner.add(buildFrame(mats, isXray));
+
+  const pivot = new THREE.Group();
+  pivot.position.set(0, 0, C.hingeR);
+  pivot.rotation.x = -THREE.MathUtils.degToRad(state.openAngle);
+  const tub = buildTub(mats, isXray);
+  tub.position.set(0, 0, -(C.boxH + C.hingeR));
+  pivot.add(tub);
+  inner.add(pivot);
+
+  const pin = buildPin(mats);
+  const pinPullOut = (100 - state.pinPct) * 1.35;
+  pin.position.set(-73.15 - pinPullOut, 0, C.hingeR - 1.2);
+  inner.add(pin);
+
+  rootGroup.add(boxGroup);
+
+  const visor = new THREE.Mesh(new THREE.BoxGeometry(220, 110, state.visorThick), mats.visor);
+  visor.position.set(0, C.clipYStart + 60, C.frameH + C.baseT + state.visorThick / 2);
+  rootGroup.add(visor);
+
+  if (isXray) {
+    const p1 = makeSpriteLabel('Pause 1: Layer 19 (Frame · Dots UP ↑)', '#0c4a6e', '#38bdf8', '#e0f2fe');
+    p1.position.set(0, -48, 22);
+    rootGroup.add(p1);
+    const p2 = makeSpriteLabel('Pause 2: Layer 219 (Tub · Dots UP ↑)', '#450a0a', '#f43f5e', '#ffe4e6');
+    p2.position.set(0, -48, -28);
+    rootGroup.add(p2);
+  }
+}
+
+function setCameraForMode(mode) {
+  if (mode === 'driver') {
+    state.openAngle = 0;
+    document.getElementById('rng-open').value = 0;
+    document.getElementById('val-open').textContent = '0°';
+    camera.position.set(0, -175, -155);
+    controls.target.set(0, 32.6, -24);
+    document.getElementById('hud-context').innerHTML =
+      `<div><span class="hud-pill pill-cyan">DRIVER UNDERSIDE VIEW</span><span class="hud-pill pill-green">0.40 mm DEBOSS</span></div>
+       <div style="margin-top:4px; color:#cbd5e1;">Looking up from the driver's seat at the closed box. Name sits above Tagline, mirrored on Z=0 so it reads right-side-up.</div>`;
+  } else if (mode === 'xray') {
+    state.openAngle = 22;
+    document.getElementById('rng-open').value = 22;
+    document.getElementById('val-open').textContent = '22°';
+    camera.position.set(130, -170, 45);
+    controls.target.set(0, 10, -10);
+    document.getElementById('hud-context').innerHTML =
+      `<div><span class="hud-pill pill-amber">CAPTIVE HIDDEN MAGNETS</span><span class="hud-pill pill-green">ZERO GLUE</span></div>
+       <div style="margin-top:4px; color:#cbd5e1;">Blue (Frame) &amp; Red (Tub) 5×3 mm magnets sealed behind cyan 0.40 mm skins. Insert ALL 6 with green <strong>DOT UP ↑</strong>.</div>`;
+  } else if (mode === 'assembled') {
+    state.openAngle = 55;
+    document.getElementById('rng-open').value = 55;
+    document.getElementById('val-open').textContent = '55°';
+    camera.position.set(175, -160, 75);
+    controls.target.set(0, 32.6, -12);
+    document.getElementById('hud-context').innerHTML =
+      `<div><span class="hud-pill pill-cyan">180° WINDSCREEN HINGE</span><span class="hud-pill pill-amber">76° DROP-STOP</span></div>
+       <div style="margin-top:4px; color:#cbd5e1;">Hinge &amp; snap pin face windscreen (+Y); front pull ledge faces driver (-Y, ~12 mm overhang past clip spine).</div>`;
+  } else if (mode === 'bed') {
+    camera.position.set(0, -175, 225);
+    controls.target.set(0, 0, 0);
+    document.getElementById('hud-context').innerHTML =
+      `<div><span class="hud-pill pill-green">BAMBU LAB A1 MINI (180×180)</span></div>
+       <div style="margin-top:4px; color:#cbd5e1;">Green border = 176×176 mm safe zone. Plate 1 nests clips when visor ≤ 5 mm (6 parts, 164×168 mm). Print Snap Pin on Plate 2.</div>`;
+  }
+  controls.update();
+  rebuildScene();
+}
+
+document.querySelectorAll('button[data-mode]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('button[data-mode]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.mode = btn.dataset.mode;
+    document.getElementById('bed-subcontrols').style.display = state.mode === 'bed' ? 'grid' : 'none';
+    setCameraForMode(state.mode);
+  });
+});
+
+document.getElementById('btn-plate1').addEventListener('click', () => {
+  state.bedPlate = 1;
+  document.getElementById('btn-plate1').classList.add('active');
+  document.getElementById('btn-plate2').classList.remove('active');
+  rebuildScene();
+});
+document.getElementById('btn-plate2').addEventListener('click', () => {
+  state.bedPlate = 2;
+  document.getElementById('btn-plate2').classList.add('active');
+  document.getElementById('btn-plate1').classList.remove('active');
+  rebuildScene();
+});
+
+function syncWarnings() {
+  const showStrokeWarn = state.tagline.trim().length > 0 && state.tagSize < 6.0;
+  document.getElementById('warn-stroke').classList.toggle('show', showStrokeWarn);
+  document.getElementById('warn-nest').classList.toggle('show', state.visorThick > 5.0);
+}
+
+document.getElementById('inp-name').addEventListener('input', e => { state.name = e.target.value; rebuildScene(); });
+document.getElementById('inp-tag').addEventListener('input', e => { state.tagline = e.target.value; syncWarnings(); rebuildScene(); });
+document.getElementById('sel-face').addEventListener('change', e => { state.face = e.target.value; rebuildScene(); });
+document.getElementById('rng-nsz').addEventListener('input', e => {
+  state.nameSize = parseFloat(e.target.value);
+  document.getElementById('val-nsz').textContent = state.nameSize.toFixed(1) + ' mm';
+  rebuildScene();
+});
+document.getElementById('rng-tsz').addEventListener('input', e => {
+  state.tagSize = parseFloat(e.target.value);
+  document.getElementById('val-tsz').textContent = state.tagSize.toFixed(1) + ' mm';
+  syncWarnings();
+  rebuildScene();
+});
+document.getElementById('rng-gap').addEventListener('input', e => {
+  state.lineGap = parseFloat(e.target.value);
+  document.getElementById('val-gap').textContent = state.lineGap.toFixed(1) + ' mm';
+  rebuildScene();
+});
+document.getElementById('chk-safezone').addEventListener('change', e => { state.safeZone = e.target.checked; rebuildScene(); });
+
+document.getElementById('rng-open').addEventListener('input', e => {
+  state.openAngle = parseFloat(e.target.value);
+  document.getElementById('val-open').textContent = state.openAngle + '°';
+  rebuildScene();
+});
+document.getElementById('rng-wedge').addEventListener('input', e => {
+  state.wedgePct = parseFloat(e.target.value);
+  document.getElementById('val-wedge').textContent = state.wedgePct + '%';
+  rebuildScene();
+});
+document.getElementById('rng-pin').addEventListener('input', e => {
+  state.pinPct = parseFloat(e.target.value);
+  document.getElementById('val-pin').textContent = state.pinPct + '%';
+  rebuildScene();
+});
+document.getElementById('rng-visor').addEventListener('input', e => {
+  state.visorThick = parseFloat(e.target.value);
+  document.getElementById('val-visor').textContent = state.visorThick.toFixed(1) + ' mm';
+  syncWarnings();
+  rebuildScene();
+});
+document.getElementById('sel-mags').addEventListener('change', e => {
+  state.magPairs = parseInt(e.target.value, 10);
+  rebuildScene();
+});
+
+let pinAnimId = null;
+document.getElementById('btn-anim-pin').addEventListener('click', () => {
+  if (state.mode === 'bed') {
+    document.getElementById('btn-assembled').click();
+  }
+  if (pinAnimId) cancelAnimationFrame(pinAnimId);
+  const start = performance.now();
+  const dur = 1600;
+  function step(now) {
+    const t = Math.min(1, (now - start) / dur);
+    const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    state.pinPct = Math.round(eased * 100);
+    document.getElementById('rng-pin').value = state.pinPct;
+    document.getElementById('val-pin').textContent = state.pinPct + '%';
+    rebuildScene();
+    if (t < 1) pinAnimId = requestAnimationFrame(step);
+  }
+  pinAnimId = requestAnimationFrame(step);
+});
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function escapeScadStr(s) {
+  return s.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+}
+
+function generateTunedScad() {
+  let out = BASE_SCAD_TEMPLATE;
+  out = out.replace(/^visor_thick\s*=\s*[^;]+;/m, `visor_thick    = ${state.visorThick.toFixed(1)};`);
+  out = out.replace(/^magnet_pairs\s*=\s*[^;]+;/m, `magnet_pairs   = ${state.magPairs};`);
+  out = out.replace(/^cover_text\s*=\s*[^;]+;/m, `cover_text         = "${escapeScadStr(state.name.trim())}";`);
+  out = out.replace(/^cover_tagline\s*=\s*[^;]+;/m, `cover_tagline      = "${escapeScadStr(state.tagline.trim())}";`);
+  out = out.replace(/^cover_text_face\s*=\s*[^;]+;/m, `cover_text_face    = "${state.face}";`);
+  out = out.replace(/^cover_text_size\s*=\s*[^;]+;/m, `cover_text_size    = ${state.nameSize.toFixed(1)};`);
+  out = out.replace(/^cover_tagline_size\s*=\s*[^;]+;/m, `cover_tagline_size = ${state.tagSize.toFixed(1)};`);
+  out = out.replace(/^cover_line_gap\s*=\s*[^;]+;/m, `cover_line_gap     = ${state.lineGap.toFixed(1)};`);
+  return out;
+}
+
+document.getElementById('btn-copy-params').addEventListener('click', async () => {
+  const snippet = [
+    `visor_thick        = ${state.visorThick.toFixed(1)};`,
+    `magnet_pairs       = ${state.magPairs};`,
+    `cover_text         = "${escapeScadStr(state.name.trim())}";`,
+    `cover_tagline      = "${escapeScadStr(state.tagline.trim())}";`,
+    `cover_text_face    = "${state.face}";`,
+    `cover_text_size    = ${state.nameSize.toFixed(1)};`,
+    `cover_tagline_size = ${state.tagSize.toFixed(1)};`,
+    `cover_line_gap     = ${state.lineGap.toFixed(1)};`
+  ].join('\n');
+  try {
+    await navigator.clipboard.writeText(snippet);
+    showToast('OpenSCAD parameters copied!');
+  } catch {
+    prompt('Copy OpenSCAD parameters:', snippet);
+  }
+});
+
+document.getElementById('btn-dl-scad').addEventListener('click', () => {
+  const blob = new Blob([generateTunedScad()], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'visor_magnetic_sunglasses_box.scad';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Downloaded tuned v1.3.3 .SCAD!');
+});
+
+function resize() {
+  const main = canvas.parentElement;
+  const w = main.clientWidth;
+  const h = main.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize();
+syncWarnings();
+setCameraForMode('driver');
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>
