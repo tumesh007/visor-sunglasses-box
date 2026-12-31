@@ -585,6 +585,15 @@ function magXs() {
   return state.magPairs === 3 ? [-56, 0, 56] : [-52, 52];
 }
 
+// Exact OpenSCAD rotate([90,0,90]) = Rz(90)*Rx(90) basis: local (x,y,z) -> world (z,x,y)
+// (Three.js default Euler 'XYZ' computes Rx(90)*Rz(90), which sends +Z to -Y instead of +X)
+const OPENSCAD_ROT_90_0_90 = new THREE.Matrix4().set(
+  0, 0, 1, 0,
+  1, 0, 0, 0,
+  0, 1, 0, 0,
+  0, 0, 0, 1
+);
+
 function buildTub(mats, showXray) {
   const g = new THREE.Group();
   const floorGeo = new THREE.ExtrudeGeometry(roundedRectShape(C.boxLen, C.boxW, C.cornerR), { depth: C.wall, bevelEnabled: false });
@@ -611,7 +620,7 @@ function buildTub(mats, showXray) {
   taperShape.closePath();
   const taperGeo = new THREE.ExtrudeGeometry(taperShape, { depth: C.boxLen - 24, bevelEnabled: false });
   const taperMesh = new THREE.Mesh(taperGeo, mats.tub);
-  taperMesh.rotation.set(Math.PI / 2, 0, Math.PI / 2);
+  taperMesh.setRotationFromMatrix(OPENSCAD_ROT_90_0_90);
   taperMesh.position.set(-(C.boxLen - 24) / 2, C.hingeOff + C.boxW, C.boxH - 5.5);
   g.add(taperMesh);
 
@@ -636,7 +645,7 @@ function buildTub(mats, showXray) {
     tabShape.closePath();
     const tabGeo = new THREE.ExtrudeGeometry(tabShape, { depth: C.stopW, bevelEnabled: false });
     const tab = new THREE.Mesh(tabGeo, mats.tub);
-    tab.rotation.set(Math.PI / 2, 0, Math.PI / 2);
+    tab.setRotationFromMatrix(OPENSCAD_ROT_90_0_90);
     tab.position.set(sx * C.stopX - C.stopW / 2, 0, hz);
     g.add(tab);
   }
@@ -715,7 +724,7 @@ function buildFrame(mats, showXray) {
     dtShape.closePath();
     const dtGeo = new THREE.ExtrudeGeometry(dtShape, { depth: C.clipW, bevelEnabled: false });
     const dt = new THREE.Mesh(dtGeo, mats.frame);
-    dt.rotation.set(Math.PI / 2, 0, Math.PI / 2);
+    dt.setRotationFromMatrix(OPENSCAD_ROT_90_0_90);
     dt.position.set(sx * C.clipX - C.clipW / 2, C.yc, C.frameH);
     g.add(dt);
 
@@ -879,24 +888,16 @@ function rebuildScene() {
     return;
   }
 
-  // Exact OpenSCAD rotate([90,0,90]) basis: local (x,y,z) -> world (z, x, y)
-  const clipRotMat = new THREE.Matrix4().set(
-    0, 0, 1, 0,
-    1, 0, 0, 0,
-    0, 1, 0, 0,
-    0, 0, 0, 1
-  );
-
   for (const sx of [-1, 1]) {
     const clip = buildClip(mats);
-    clip.setRotationFromMatrix(clipRotMat);
+    clip.setRotationFromMatrix(OPENSCAD_ROT_90_0_90);
     clip.position.set(sx * C.clipX - C.clipW / 2, C.clipYStart, C.frameH);
     rootGroup.add(clip);
 
     const slideY = C.wedgeIn + (100 - state.wedgePct) * 0.25;
     const wz = C.roof0 + C.taper * slideY - C.wedgeH0 - C.wedgeClr;
     const wedge = buildWedge(mats);
-    wedge.setRotationFromMatrix(clipRotMat);
+    wedge.setRotationFromMatrix(OPENSCAD_ROT_90_0_90);
     wedge.position.set(sx * C.clipX - C.clipW / 2 + 1.4, C.clipYStart + slideY, C.frameH + C.baseT + state.visorThick + 0.8 + wz);
     rootGroup.add(wedge);
   }
